@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>404 — page not found | mjal.lol</title>
+    <meta name="description" content="This page does not exist. Go back to the mjal.lol workspace.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0b0c0f">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/pages.css?v=8">
+</head>
+<body>
+    <main class="notfound">
+        <div class="notfound-frame">
+            <p class="notfound-code">error 404 / not found</p>
+            <h1>nothing here <span aria-hidden="true" style="color: var(--accent)">:(</span></h1>
+            <p class="notfound-path" id="path"></p>
+            <p>This page does not exist, or it moved. The workspace is still where you left it.</p>
+            <a class="notfound-home" href="/">Back to workspace</a>
+        </div>
+    </main>
+    <script>
+        (function () {
+            var el = document.getElementById("path");
+            if (el) {
+                el.textContent = "mjal.lol" + location.pathname;
+            }
+        })();
+    </script>
+</body>
+</html>

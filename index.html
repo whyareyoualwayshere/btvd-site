@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>btvd</title>
+    <meta name="description" content="btvd — founder of mjal.lol.">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" href="favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="256x256" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <link rel="preconnect" href="https://api.lanyard.rest">
+    <link rel="preconnect" href="https://cdn.discordapp.com">
+    <link rel="preconnect" href="https://lrclib.net">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=50">
+</head>
+<body>
+    <div class="bg-reel-wrap" id="bg-reel-wrap" aria-hidden="true">
+  <canvas id="bg-reel-canvas" class="bg-reel-video"></canvas>
+  <video id="bg-reel-video" class="bg-reel-video-src" src="assets/bg-reel.mp4" autoplay muted loop playsinline preload="auto"></video>
+  <div class="bg-reel-vignette"></div>
+</div>
+<canvas id="trail-canvas" aria-hidden="true"></canvas>
+    <div id="space" aria-hidden="true"></div>
+    <section id="enter" aria-label="Enter screen">
+        <div class="enter-content">
+            <p class="enter-text glow-text">click anywhere to enter</p>
+        </div>
+    </section>
+    <div class="volume-shell halo-border" id="volume-shell">
+        <button type="button" id="mute-btn" class="volume-btn" aria-label="Mute">
+            <svg id="vol-icon-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <svg id="vol-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden>
+                <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/>
+                <path d="M23 9l-6 6M17 9l6 6"/>
+            </svg>
+        </button>
+        <div class="volume-slider-wrap">
+            <input type="range" id="volume" min="0" max="1" step="0.01" value="0.4" aria-label="Volume">
+        </div>
+    </div>
+    <nav class="section-dots" aria-label="Pages">
+        <button type="button" data-page="0" class="is-active" aria-label="Profile"></button>
+        <button type="button" data-page="1" aria-label="Audio Player"></button>
+        <button type="button" data-page="2" aria-label="Vault"></button>
+    </nav>
+    <main class="pager" id="pager">
+        <section id="hero" class="page">
+            <div class="halo-stack" id="tilt-wrap">
+                <article class="halo-card halo-border" id="profile-card">
+                    <div class="halo-card-inner">
+                        <header class="halo-header">
+                            <div class="halo-avatar-wrap">
+                                <img id="profile-avatar" src="assets/pfp.jpg" alt="btvd avatar">
+                            </div>
+                            <div class="halo-identity">
+                                <div class="halo-name-row">
+                                    <h1 id="profile-name" class="glow-text" data-tip="UID #1">btvd</h1>
+                                    <div class="halo-badges" aria-label="Badges">
+    <span class="badge-item" data-tip="Founder">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+    </span>
+    <span class="badge-item" data-tip="Verified">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>
+    </span>
+    <span class="badge-item" data-tip="Rich">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l-5.5 7L12 22l5.5-13L12 2zm0 2.8L15.1 9H8.9L12 4.8zM7.6 11h8.8L12 19.2 7.6 11z"/></svg>
+    </span>
+    <span class="badge-item" data-tip="UID #1">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L9 9H2l5.5 4.5L5.5 21 12 16.5 18.5 21l-2-7.5L22 9h-7L12 2z"/></svg>
+    </span>
+    <span class="badge-item" data-tip="Developer">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+    </span>
+    <span class="badge-item" data-tip="Domain Owner">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+    </span>
+    <span class="badge-item" data-tip="OG">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
+    </span>
+</div>
+                                </div>
+                                <div class="halo-bio glow-text">
+                                    <span id="typewriter"></span><span class="tw-cursor" aria-hidden="true">|</span>
+                                </div>
+                            </div>
+                        </header>
+                        <div class="widget-card halo-border" id="discord-widget">
+                            <div class="widget-inner">
+                                <span class="widget-label">Discord</span>
+                                <div class="widget-avatar-wrap">
+                                    <img id="dc-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Discord avatar">
+                                    <span id="dc-status" class="status-dot"></span>
+                                </div>
+                                <div class="widget-meta">
+                                    <div class="widget-name-row">
+                                        <strong id="dc-name">loading…</strong>
+                                        <div class="dc-og-badges" aria-label="Discord OG badges">
+                                            <span class="dc-badge" data-tip="Discord Staff">
+                                                <img src="https://cdn.discordapp.com/badge-icons/5e74e9b61934fc1f67c65515d1f7e60d.png" alt="Discord Staff" loading="lazy">
+                                            </span>
+                                            <span class="dc-badge" data-tip="Partnered Server Owner">
+                                                <img src="https://cdn.discordapp.com/badge-icons/3f9748e53446a137a052f3454e2de41e.png" alt="Partnered Server Owner" loading="lazy">
+                                            </span>
+                                            <span class="dc-badge" data-tip="HypeSquad Events">
+                                                <img src="https://cdn.discordapp.com/badge-icons/bf01d1073931f921909045f3a39fd264.png" alt="HypeSquad Events" loading="lazy">
+                                            </span>
+                                            <span class="dc-badge" data-tip="Bug Hunter Level 2">
+                                                <img src="https://cdn.discordapp.com/badge-icons/848f79194d4be5ff5f81505cbd0ce1e6.png" alt="Bug Hunter Level 2" loading="lazy">
+                                            </span>
+                                            <span class="dc-badge" data-tip="Early Verified Bot Developer">
+                                                <img src="https://cdn.discordapp.com/badge-icons/6df5892e0f35b051f8b61eace34f4967.png" alt="Early Verified Bot Developer" loading="lazy">
+                                            </span>
+                                            <span class="dc-badge" data-tip="Early Supporter">
+                                                <img src="https://cdn.discordapp.com/badge-icons/7060786766c9c840eb3019e725d2b358.png" alt="Early Supporter" loading="lazy">
+                                            </span>
+                                            <span class="dc-badge" data-tip="Moderator Programs Alumni">
+                                                <img src="https://cdn.discordapp.com/badge-icons/fee1624003e2fee35cb398e125dc479b.png" alt="Moderator Programs Alumni" loading="lazy">
+                                            </span>
+                                            <span class="dc-badge" data-tip="Discord Nitro (Opal)">
+                                                <img src="https://raw.githubusercontent.com/mezotv/discord-badges/main/assets/subscriptions/badges/opal.png" alt="Discord Nitro Opal" loading="lazy">
+                                            </span>
+                                            <span class="dc-badge" data-tip="Server Booster (24 Months)">
+                                                <img src="https://cdn.discordapp.com/badge-icons/ec92202290b48d0879b7413d2dde3bab.png" alt="Server Booster 24 Months" loading="lazy">
+                                            </span>
+                                            <span class="dc-badge" data-tip="Active Developer">
+                                                <img src="https://cdn.discordapp.com/badge-icons/6bdc42827a38498929a4920da12695d9.png" alt="Active Developer" loading="lazy">
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <span id="dc-activity" class="widget-sub">checking presence…</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="socials-row" id="socials-row"></div>
+<div class="crypto-row" id="crypto-row">
+    <button type="button" class="social-icon-btn crypto-pill" data-addr="FLmmHK9Nrd3ktqM8MGc3DaQ3P5pb2iwh9yGeXMSgfFku" data-tip="Copy Solana address" aria-label="Copy Solana address">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.8 16.4l2.1-2.1a.7.7 0 0 1 .5-.2h12.9a.35.35 0 0 1 .25.6l-2.1 2.1a.7.7 0 0 1-.5.2H5.05a.35.35 0 0 1-.25-.6zm0-9.6l2.1-2.1a.7.7 0 0 1 .5-.2h12.9a.35.35 0 0 1 .25.6l-2.1 2.1a.7.7 0 0 1-.5.2H5.05a.35.35 0 0 1-.25-.6zm14.4 3.6l-2.1-2.1a.7.7 0 0 0-.5-.2H3.7a.35.35 0 0 0-.25.6l2.1 2.1a.7.7 0 0 0 .5.2h12.9a.35.35 0 0 0 .25-.6z"/></svg>
+    </button>
+    <button type="button" class="social-icon-btn crypto-pill" data-addr="0x80634ff897b66e187290ea64783fdf06d0dfc37d" data-tip="Copy Ethereum address" aria-label="Copy Ethereum address">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.75L5.2 12.2 12 16.2l6.8-4L12 1.75zm0 16.05l-6.8-4L12 22.25l6.8-8.45-6.8 4z"/></svg>
+    </button>
+</div>
+                        <div class="halo-footer-bar">
+                            <span class="views-badge" id="views-badge" title="Views">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5C7 5 2.73 8.11 1 12.5 2.73 16.89 7 20 12 20s9.27-3.11 11-7.5C21.27 8.11 17 5 12 5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+                                <span id="views-count">39,141</span>
+                            </span>
+                            <div class="halo-meta">
+                                <span class="meta-item">
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 10c-4.025-3.425-6.012-6.362-6.012-10.2C5.988 6.8 8.68 4 12 4s6.012 2.8 6.012 7.8c0 3.838-1.987 6.775-6.012 10.2z"/></svg>
+                                    Warsaw
+                                </span>
+                                <span class="meta-sep"></span>
+                                <span class="meta-item" id="clock-pl">--:--:--</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <div class="audio-card halo-border">
+                    <div class="audio-inner">
+                        <div class="audio-info">
+                            <strong id="track-name">loading…</strong>
+                        </div>
+                        <div class="audio-controls">
+                            <button type="button" class="audio-btn" id="prev-btn" aria-label="Previous track">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14M18 6l-8 6 8 6V6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                            </button>
+                            <button type="button" class="audio-btn audio-btn-main" id="play-btn" aria-label="Play">
+                                <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7V5z"/></svg>
+                                <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                            </button>
+                            <button type="button" class="audio-btn" id="next-btn" aria-label="Next track">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5v14M6 6l8 6-8 6V6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                            </button>
+                        </div>
+                        <div class="audio-progress-wrap">
+                            <span id="time-current">0:00</span>
+                            <input type="range" id="music-progress" min="0" max="0" step="0.1" value="0" aria-label="Seek audio">
+                            <span id="time-total">0:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="scroll-hint" id="scroll-down-btn" aria-label="Scroll for more">
+                <span>Scroll for more</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 4v15M6.5 13.5 12 19l5.5-5.5"/>
+                </svg>
+            </button>
+        </section>
+        <section id="lyrics-section" class="page">
+            <div class="lyrics-section-wrap">
+                <div class="lyrics-head-row">
+                    <h2 class="lyrics-heading glow-text">Audio Player</h2>
+                    <button type="button" class="back-top-btn" id="back-top-btn">↑ Back to profile</button>
+                </div>
+                <div class="lyrics-card halo-border">
+                    <div class="lyrics-card-bg" id="lyrics-bg" aria-hidden="true"></div>
+                    <div class="lyrics-card-inner">
+                        <div class="lyrics-top">
+                            <img id="lyrics-cover" class="lyrics-cover" src="assets/pfp.jpg" alt="Track cover">
+                            <div class="lyrics-top-meta">
+                                <div class="lyrics-title-row">
+                                    <strong id="lyrics-track-name">loading…</strong>
+                                    <span class="eq-bars" id="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                                </div>
+                                <div class="lyrics-controls-row">
+                                    <button type="button" class="audio-btn audio-btn-sm" id="l-prev-btn" aria-label="Previous track">
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14M18 6l-8 6 8 6V6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                                    </button>
+                                    <button type="button" class="audio-btn audio-btn-main" id="l-play-btn" aria-label="Play">
+                                        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7V5z"/></svg>
+                                        <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                                    </button>
+                                    <button type="button" class="audio-btn audio-btn-sm" id="l-next-btn" aria-label="Next track">
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5v14M6 6l8 6-8 6V6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                                    </button>
+                                    <span class="lyrics-time" id="l-time-current">0:00</span>
+                                    <input type="range" id="l-progress" min="0" max="0" step="0.1" value="0" aria-label="Seek audio">
+                                    <span class="lyrics-time" id="l-time-total">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lyrics-viewport" aria-label="Synchronized lyrics">
+                            <div class="lyrics-track" id="lyrics-track"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    <section class="page" data-page="2" aria-label="Access">
+  <div class="glass-card access-card" id="access-card">
+    <div id="access-gate">
+      <p class="access-eyebrow">INVITE / ACCESS</p>
+      <h2 class="access-title">Private Vault</h2>
+      <form class="access-form" id="access-form" autocomplete="off">
+        <input type="password" id="access-input" class="access-input" placeholder="Enter invite code" spellcheck="false" required>
+        <button type="submit" class="access-btn">Unlock</button>
+      </form>
+      <p class="access-status" id="access-status" aria-live="polite"></p>
+    </div>
+    <div id="access-vault" class="access-vault" hidden>
+      <div class="vault-head">
+        <span class="vault-tag">UID #1 · UNLOCKED</span>
+        <button type="button" class="vault-lock" id="access-lock">Lock</button>
+      </div>
+      <div class="vault-grid">
+        <button type="button" class="vault-item" data-copy="FLmmHK9Nrd3ktqM8MGc3DaQ3P5pb2iwh9yGeXMSgfFku">
+          <strong>SOL Deposit</strong>
+          <span>Copy address</span>
+        </button>
+        <button type="button" class="vault-item" data-copy="0x80634ff897b66e187290ea64783fdf06d0dfc37d">
+          <strong>ETH Deposit</strong>
+          <span>Copy address</span>
+        </button>
+        <a class="vault-item" href="https://guns.lol/btvd" target="_blank" rel="noopener noreferrer">
+          <strong>Mirror</strong>
+          <span>guns.lol/btvd</span>
+        </a>
+        <button type="button" class="vault-item" data-copy="mjal.lol — founder build">
+          <strong>Build Tag</strong>
+          <span>Copy note</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+    <audio id="audio" preload="metadata"></audio>
+    <script src="config.js?v=50"></script>
+    <script src="script.js?v=50"></script>
+</body>
+</html>
