@@ -205,12 +205,18 @@ async function loadDiscord() {
         const game = d.activities.find((a) => a.type === 0 && a.name !== "Spotify");
         const custom = d.activities.find((a) => a.type === 4 && a.state);
 
-        let text = "Currently doing nothing";
-        if (spotify) text = `♫ ${spotify.details || "Spotify"}`;
-        else if (game) text = `Playing ${game.name}`;
-        else if (custom) text = custom.state;
-
-        document.getElementById("dc-activity").textContent = text;
+        const actEl = document.getElementById("dc-activity");
+        if (spotify && spotify.timestamps) {
+            const { start, end } = spotify.timestamps;
+            const pct = Math.min(100, Math.max(0, ((Date.now() - start) / (end - start)) * 100));
+            actEl.innerHTML = `♫ ${spotify.details || "Spotify"}<div class="dc-progress"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+        } else if (game) {
+            actEl.textContent = `Playing ${game.name}`;
+        } else if (custom) {
+            actEl.textContent = custom.state;
+        } else {
+            actEl.textContent = "Currently doing nothing";
+        }
     } catch {
         document.getElementById("dc-activity").textContent = "presence unavailable";
     }
@@ -379,7 +385,7 @@ function syncLyrics(currentTime) {
     lyricButtons[idx].style.setProperty("--line-pct", `${pct.toFixed(1)}%`);
 }
 
-let musicIndex = 0;
+let musicIndex = Math.floor(Math.random() * (CONFIG.playlist?.length || 1));
 
 function fmtTime(sec) {
     if (!Number.isFinite(sec)) return "0:00";
@@ -394,7 +400,9 @@ function updateRangeFill(el, pct) {
 
 function loadTrack() {
     const song = CONFIG.playlist[musicIndex];
+    audio.pause();
     audio.src = song.url;
+    audio.load();
     const displayTitle = song.artist && song.artist !== "btvd" ? `${song.artist} - ${song.title}` : song.title;
     trackNames.forEach((el) => { if (el) el.textContent = displayTitle; });
     progressInputs.forEach((el) => { if (el) { el.value = 0; updateRangeFill(el, 0); } });
@@ -491,7 +499,7 @@ let currentPage = 0;
 let pageLock = false;
 
 function goToPage(idx) {
-    currentPage = Math.max(0, Math.min(2, idx));
+    currentPage = Math.max(0, Math.min(3, idx));
     if (pager) pager.style.transform = `translate3d(0, -${currentPage * 100}dvh, 0)`;
     dotButtons.forEach((b, i) => b.classList.toggle("is-active", i === currentPage));
 }
@@ -499,7 +507,7 @@ function goToPage(idx) {
 window.addEventListener("wheel", (e) => {
     if (Math.abs(e.deltaY) < 12 || pageLock) return;
     pageLock = true;
-    if (e.deltaY > 0 && currentPage < 2) goToPage(currentPage + 1);
+    if (e.deltaY > 0 && currentPage < 3) goToPage(currentPage + 1);
     else if (e.deltaY < 0 && currentPage > 0) goToPage(currentPage - 1);
     setTimeout(() => { pageLock = false; }, 750);
 }, { passive: true });
@@ -647,7 +655,7 @@ document.querySelectorAll(".crypto-pill").forEach((btn) => {
     if (Math.abs(dy) < 48) return;
     const active = document.querySelector(".section-dots button.is-active");
     const cur = active ? Number(active.dataset.page || "0") : 0;
-    const next = dy > 0 ? Math.min(2, cur + 1) : Math.max(0, cur - 1);
+    const next = dy > 0 ? Math.min(3, cur + 1) : Math.max(0, cur - 1);
     const target = document.querySelector(`.section-dots button[data-page="${next}"]`);
     if (target) target.click();
   }, { passive: true });
@@ -678,61 +686,152 @@ document.querySelectorAll(".crypto-pill").forEach((btn) => {
     }
   }, { passive: true });
 })();
+/* --- v54: Obsessed back button --- */
+document.getElementById("obs-back-top")?.addEventListener("click", () => goToPage(0));
 
-(function () {
-  const vid = document.getElementById("bg-reel-video");
-  const canvas = document.getElementById("bg-reel-canvas");
-  if (!vid || !canvas) return;
-  const ctx = canvas.getContext("2d");
+/* --- v54: Subtle falling snow --- */
+(function initSnow() {
+    const snowCanvas = document.getElementById("snow-canvas");
+    if (!snowCanvas) return;
+    const sCtx = snowCanvas.getContext("2d");
+    const flakes = [];
+    const COUNT = window.innerWidth < 640 ? 28 : 48;
 
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener("resize", resize);
-
-  function tryPlay() {
-    vid.muted = true;
-    vid.play().catch(() => {});
-  }
-
-  function drawFrame() {
-    if (ctx && vid.readyState >= 2) {
-      const vw = vid.videoWidth || canvas.width;
-      const vh = vid.videoHeight || canvas.height;
-      const cw = canvas.width;
-      const ch = canvas.height;
-      if (vw && vh && cw && ch) {
-        const scale = Math.max(cw / vw, ch / vh);
-        const dw = vw * scale;
-        const dh = vh * scale;
-        const dx = (cw - dw) * 0.5;
-        const dy = (ch - dh) * 0.5;
-        ctx.clearRect(0, 0, cw, ch);
-        ctx.drawImage(vid, dx, dy, dw, dh);
-      }
+    function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
     }
-    requestAnimationFrame(drawFrame);
-  }
+    resizeSnow();
+    window.addEventListener("resize", resizeSnow);
 
-  tryPlay();
-  window.addEventListener("load", tryPlay);
-  window.addEventListener("pointerdown", tryPlay, { passive: true });
-  window.addEventListener("touchstart", tryPlay, { passive: true });
-  requestAnimationFrame(drawFrame);
+    for (let i = 0; i < COUNT; i++) {
+        flakes.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 1.4 + 0.5,
+            vy: Math.random() * 0.45 + 0.2,
+            vx: (Math.random() - 0.5) * 0.22,
+            a: Math.random() * 0.4 + 0.15
+        });
+    }
+
+    function drawSnow() {
+        sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of flakes) {
+            f.y += f.vy;
+            f.x += f.vx;
+            if (f.y > snowCanvas.height + 4) {
+                f.y = -4;
+                f.x = Math.random() * snowCanvas.width;
+            }
+            if (f.x < -4) f.x = snowCanvas.width + 4;
+            if (f.x > snowCanvas.width + 4) f.x = -4;
+            sCtx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
+            sCtx.beginPath();
+            sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            sCtx.fill();
+        }
+        requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
 })();
 
-(function forceViewsCount() {
-  const apply = () => {
-    const el = document.getElementById("views-count");
+/* --- v54: Vault session uptime timer --- */
+(function initVaultUptime() {
+    const startTime = Date.now();
+    const el = document.getElementById("vault-uptime");
     if (!el) return;
-    const raw = (window.CONFIG && CONFIG.views && CONFIG.views.staticCount) ?? 39141;
-    const num = Number(raw);
-    el.textContent = Number.isFinite(num) ? num.toLocaleString("en-US") : "39,141";
-  };
-  apply();
-  document.addEventListener("DOMContentLoaded", apply);
-  window.addEventListener("load", apply);
-  setTimeout(apply, 300);
+    function tickUptime() {
+        const sec = Math.floor((Date.now() - startTime) / 1000);
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        el.textContent = `here for ${m}:${s}`;
+    }
+    tickUptime();
+    setInterval(tickUptime, 1000);
+})();
+
+/* --- v54: Live SOL / ETH prices inside Vault --- */
+(function initVaultPrices() {
+    const solEl = document.getElementById("price-sol");
+    const ethEl = document.getElementById("price-eth");
+    if (!solEl || !ethEl) return;
+    async function fetchPrices() {
+        try {
+            const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana,ethereum&vs_currencies=usd");
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.solana?.usd) solEl.textContent = `$${data.solana.usd.toFixed(2)}`;
+            if (data.ethereum?.usd) ethEl.textContent = `$${Math.round(data.ethereum.usd).toLocaleString("en-US")}`;
+        } catch {}
+    }
+    fetchPrices();
+    setInterval(fetchPrices, 60000);
+})();
+
+/* --- v54: Toast notification --- */
+const toastEl = document.createElement("div");
+toastEl.className = "toast";
+document.body.appendChild(toastEl);
+let toastTimer;
+function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2000);
+}
+
+document.querySelectorAll(".crypto-pill, .vault-item[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const isSol = (btn.dataset.tip || "").toLowerCase().includes("sol") || btn.textContent.toLowerCase().includes("sol");
+        const isEth = (btn.dataset.tip || "").toLowerCase().includes("eth") || btn.textContent.toLowerCase().includes("eth");
+        if (isSol) showToast("Copied SOL address");
+        else if (isEth) showToast("Copied ETH address");
+        else showToast("Copied to clipboard");
+    });
+});
+
+/* --- v54: Live Audio Visualizer (Web Audio API) --- */
+(function initLiveVisualizer() {
+    let ctx, analyser, data, started = false;
+    const card = document.getElementById("profile-card");
+    const bars = eqBars ? eqBars.querySelectorAll("i") : [];
+
+    function setup() {
+        if (started) return;
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            ctx = new AC();
+            const src = ctx.createMediaElementSource(audio);
+            analyser = ctx.createAnalyser();
+            analyser.fftSize = 64;
+            src.connect(analyser);
+            analyser.connect(ctx.destination);
+            data = new Uint8Array(analyser.frequencyBinCount);
+            started = true;
+            tick();
+        } catch {}
+    }
+
+    function tick() {
+        requestAnimationFrame(tick);
+        if (!analyser || audio.paused) return;
+        analyser.getByteFrequencyData(data);
+        const bass = (data[0] + data[1] + data[2]) / 3;
+        bars.forEach((b, i) => {
+            const v = data[i * 2 + 1] || 0;
+            b.style.transform = `scaleY(${Math.max(0.3, (v / 255) * 1.4).toFixed(2)})`;
+        });
+        if (card) {
+            const glow = (22 + (bass / 255) * 26).toFixed(0);
+            const alpha = (0.12 + (bass / 255) * 0.24).toFixed(2);
+            card.style.boxShadow = `0 18px 48px rgba(0,0,0,.48), 0 0 ${glow}px rgba(255,255,255,${alpha})`;
+        }
+    }
+
+    audio.addEventListener("play", () => {
+        if (!started) setup();
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    });
 })();

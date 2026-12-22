@@ -37,6 +37,6 @@ const CONFIG = {
     ],
     profile: {
         name: "btvd",
-        lines: ["founder of mjal.lol"]
+        lines: ["founder of mjal.lol", ">.<"]
     }
 };
