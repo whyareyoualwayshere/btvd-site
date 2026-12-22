@@ -1385,3 +1385,292 @@ body.reel-on /* bg-stack-fix */
     display: none;
   }
 }
+
+/* --- v56 additions & polish --- */
+
+/* #7 Hide system scrollbars everywhere */
+html, body, * {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* #1 Prevent image/video dragging */
+img, video {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+/* #5 Smooth clamp() scaling for large monitors (1440p / 4K) */
+.halo-stack {
+  width: min(92vw, clamp(390px, 34vw, 520px));
+}
+.halo-name-row h1 {
+  font-size: clamp(1.45rem, 1.35vw + 0.7rem, 2.05rem);
+}
+.obsessed-wrap {
+  max-width: clamp(820px, 64vw, 1080px);
+}
+.lyrics-wrap {
+  max-width: clamp(860px, 68vw, 1140px);
+}
+.access-card {
+  width: min(92vw, clamp(390px, 34vw, 520px));
+}
+
+/* #2 Discord widget clickable hint */
+#discord-widget {
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+#discord-widget:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* #8 Spotlight effect on "Currently obsessed with" tiles */
+.obsessed-card {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+}
+.obsessed-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    240px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.04) 45%,
+    transparent 70%
+  );
+  border-radius: inherit;
+}
+.obsessed-card:hover::after {
+  opacity: 1;
+}
+
+/* #9 Boot sequence in #enter */
+.boot-log {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.65);
+}
+.boot-line {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+.boot-line.is-shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+.boot-ready {
+  color: rgba(255, 255, 255, 0.92);
+}
+#enter-cta {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+#enter-cta.is-shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* #10 Breathing glow animation on "btvd" title */
+@keyframes btvd-breathe {
+  0%, 100% {
+    text-shadow:
+      0 0 8px rgba(255, 255, 255, 0.35),
+      0 0 20px rgba(255, 255, 255, 0.14);
+  }
+  50% {
+    text-shadow:
+      0 0 14px rgba(255, 255, 255, 0.68),
+      0 0 32px rgba(255, 255, 255, 0.30);
+  }
+}
+#profile-name.glow-text {
+  animation: btvd-breathe 4.2s ease-in-out infinite;
+}
+
+/* #12 Subtle background contrast/brightness boost when hovering empty bg */
+.bg-reel-video-src {
+  transition: filter 0.45s ease !important;
+}
+body.bg-hover .bg-reel-video-src {
+  filter: grayscale(1) contrast(1.36) brightness(0.86) !important;
+}
+
+/* #13 Quick notes / copy snippets inside Vault */
+.vault-notes {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vault-notes-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.45);
+}
+.vault-notes-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.vault-note-btn {
+  flex: 1 1 auto;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.vault-note-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+/* #14 Shake + red flash on wrong Vault password */
+@keyframes vault-shake-flash {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-8px); }
+  30% { transform: translateX(8px); }
+  45% { transform: translateX(-6px); }
+  60% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+  90% { transform: translateX(3px); }
+}
+.access-card.shake {
+  animation: vault-shake-flash 0.48s ease both !important;
+  border-color: rgba(255, 72, 72, 0.75) !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 28px rgba(255, 65, 65, 0.35) !important;
+}
+.access-card.shake .access-input {
+  border-color: rgba(255, 72, 72, 0.85) !important;
+  box-shadow: 0 0 0 3px rgba(255, 72, 72, 0.18) !important;
+}
+
+/* --- v57 refinements --- */
+
+/* #1 Ensure enter-text is immediately visible */
+.enter-text {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* #2 More transparent cards/tiles across all pages */
+.halo-card.halo-border,
+.audio-card.halo-border,
+.lyrics-card.halo-border {
+  background:
+    linear-gradient(rgba(10, 10, 14, 0.44), rgba(10, 10, 14, 0.44)) padding-box,
+    conic-gradient(
+      from var(--halo-angle),
+      rgba(255, 255, 255, 0.12) 0deg,
+      rgba(255, 255, 255, 0.12) 80deg,
+      rgba(255, 255, 255, 0.85) 140deg,
+      #ffffff 175deg,
+      rgba(255, 255, 255, 0.12) 220deg,
+      rgba(255, 255, 255, 0.12) 360deg
+    ) border-box !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.widget-card {
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+
+.obsessed-card {
+  background: rgba(10, 10, 14, 0.42) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.obsessed-card:hover {
+  background: rgba(18, 18, 24, 0.56) !important;
+}
+
+.access-card {
+  background: rgba(10, 10, 14, 0.42) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.vault-item {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+.vault-item:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+
+.vault-price-pill {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+.vault-note-btn {
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+
+.volume-shell {
+  background: rgba(10, 10, 14, 0.34) !important;
+}
+
+/* #3 Center sound icon inside top-left .volume-shell (account for 3px border) */
+.volume-shell {
+  box-sizing: border-box;
+  height: 52px;
+  width: 52px;
+  padding: 0;
+  justify-content: flex-start;
+  align-items: center;
+}
+.volume-btn {
+  width: calc(52px - 2 * var(--border-w)) !important;
+  height: calc(52px - 2 * var(--border-w)) !important;
+  flex: 0 0 calc(52px - 2 * var(--border-w)) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.volume-btn svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  margin: 0;
+}
+
+/* #4 Smoother 3D tilt response */
+.halo-stack {
+  transition: transform 0.14s ease-out;
+  will-change: transform;
+}

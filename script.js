@@ -114,7 +114,7 @@ if (tiltWrap && window.matchMedia("(pointer: fine)").matches) {
         const rect = tiltWrap.getBoundingClientRect();
         const dx = (e.clientX - (rect.left + rect.width / 2)) / (window.innerWidth / 2);
         const dy = (e.clientY - (rect.top + rect.height / 2)) / (window.innerHeight / 2);
-        tiltWrap.style.transform = `perspective(1000px) rotateY(${dx * 3.5}deg) rotateX(${-dy * 3.5}deg)`;
+        tiltWrap.style.transform = `perspective(900px) rotateY(${dx * 10.5}deg) rotateX(${-dy * 10.5}deg)`;
     });
 }
 
@@ -421,15 +421,58 @@ playBtns.forEach((btn) => btn?.addEventListener("click", () => {
 }));
 
 nextBtns.forEach((btn) => btn?.addEventListener("click", () => {
-    musicIndex = (musicIndex + 1) % CONFIG.playlist.length;
-    loadTrack();
-    audio.play().catch(() => {});
+    switchTrackWithCrossfade((musicIndex + 1) % CONFIG.playlist.length);
 }));
 
+
+/* --- v56: Smooth ~0.5s crossfade between tracks --- */
+let fadeToken = 0;
+function getTargetVolume() {
+    if (audio.muted) return 0;
+    const v = volumeInput ? Number(volumeInput.value) : 0.35;
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.35;
+}
+function switchTrackWithCrossfade(newIndex) {
+    const token = ++fadeToken;
+    const targetVol = getTargetVolume();
+    const fadeOutMs = 240;
+    const fadeInMs = 260;
+    const steps = 10;
+
+    if (audio.paused || targetVol === 0) {
+        musicIndex = newIndex;
+        loadTrack();
+        audio.volume = targetVol;
+        audio.play().catch(() => {});
+        return;
+    }
+
+    const startVol = audio.volume;
+    let step = 0;
+    const outTimer = setInterval(() => {
+        if (token !== fadeToken) { clearInterval(outTimer); return; }
+        step++;
+        audio.volume = Math.max(0, startVol * (1 - step / steps));
+        if (step >= steps) {
+            clearInterval(outTimer);
+            musicIndex = newIndex;
+            loadTrack();
+            audio.volume = 0;
+            audio.play().then(() => {
+                let inStep = 0;
+                const inTimer = setInterval(() => {
+                    if (token !== fadeToken) { clearInterval(inTimer); return; }
+                    inStep++;
+                    audio.volume = Math.min(targetVol, targetVol * (inStep / steps));
+                    if (inStep >= steps) clearInterval(inTimer);
+                }, fadeInMs / steps);
+            }).catch(() => { audio.volume = targetVol; });
+        }
+    }, fadeOutMs / steps);
+}
+
 prevBtns.forEach((btn) => btn?.addEventListener("click", () => {
-    musicIndex = (musicIndex - 1 + CONFIG.playlist.length) % CONFIG.playlist.length;
-    loadTrack();
-    audio.play().catch(() => {});
+    switchTrackWithCrossfade((musicIndex - 1 + CONFIG.playlist.length) % CONFIG.playlist.length);
 }));
 
 audio.addEventListener("play", () => {
@@ -582,6 +625,7 @@ document.querySelectorAll(".crypto-pill").forEach((btn) => {
       card.classList.remove("shake");
       void card.offsetWidth;
       card.classList.add("shake");
+      setTimeout(() => card.classList.remove("shake"), 520);
     }
   });
 
@@ -835,3 +879,84 @@ document.querySelectorAll(".crypto-pill, .vault-item[data-copy]").forEach((btn) 
         if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
     });
 })();
+/* --- v56: Block right-click on images/videos + block drag-and-drop --- */
+document.addEventListener("contextmenu", (e) => {
+    if (e.target && (e.target.tagName === "IMG" || e.target.tagName === "VIDEO")) {
+        e.preventDefault();
+    }
+});
+document.addEventListener("dragstart", (e) => {
+    if (e.target && ["IMG", "VIDEO", "A"].includes(e.target.tagName)) {
+        e.preventDefault();
+    }
+});
+
+/* --- v56: Click Discord widget to copy Discord ID --- */
+(function initDiscordCopy() {
+    const dcWidget = document.getElementById("discord-widget");
+    if (!dcWidget) return;
+    const copyId = async () => {
+        const id = CONFIG.discord?.userId || "";
+        if (!id) return;
+        try {
+            await navigator.clipboard.writeText(id);
+            showToast("Copied Discord ID!");
+        } catch {
+            showToast(id);
+        }
+    };
+    dcWidget.addEventListener("click", copyId);
+    dcWidget.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            copyId();
+        }
+    });
+})();
+
+/* --- v56: Auto-pause background video & change tab title when away --- */
+(function initVisibilityEffects() {
+    const bgVid = document.getElementById("bg-reel-video");
+    const originalTitle = document.title || "btvd";
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            if (bgVid && !bgVid.paused) bgVid.pause();
+            document.title = "btvd — come back";
+        } else {
+            if (bgVid && bgVid.paused) bgVid.play().catch(() => {});
+            document.title = originalTitle;
+        }
+    });
+})();
+
+/* --- v56: Spotlight effect on Currently obsessed with tiles --- */
+document.querySelectorAll(".obsessed-card").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
+});
+
+/* --- v56: Subtle bg contrast boost when hovering empty background --- */
+(function initBgHover() {
+    document.addEventListener("mousemove", (e) => {
+        const el = e.target;
+        const onCard = el && el.closest && el.closest(".halo-card, .obsessed-card, .access-card, .lyrics-card, .dock, .section-dots, #enter");
+        document.body.classList.toggle("bg-hover", !onCard);
+    });
+    document.addEventListener("mouseleave", () => document.body.classList.remove("bg-hover"));
+})();
+
+/* --- v56: Quick note buttons inside Vault --- */
+document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+        const val = btn.dataset.copy || "";
+        try {
+            await navigator.clipboard.writeText(val);
+            showToast(`Copied ${val}`);
+        } catch {
+            showToast(val);
+        }
+    });
+});

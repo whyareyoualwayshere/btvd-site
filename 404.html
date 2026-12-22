@@ -1,34 +1,99 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>404 — page not found | mjal.lol</title>
-    <meta name="description" content="This page does not exist. Go back to the mjal.lol workspace.">
-    <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#0b0c0f">
-    <link rel="icon" href="/favicon.ico" sizes="48x48">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/pages.css?v=8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — mjal.lol</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #050507;
+      color: #fff;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    #snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    .card {
+      position: relative;
+      z-index: 2;
+      width: min(90vw, 390px);
+      padding: 36px 28px;
+      border-radius: 26px;
+      background: rgba(12, 12, 16, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .code {
+      font-size: clamp(3.8rem, 12vw, 5.2rem);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      text-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
+    }
+    .msg {
+      margin: 12px 0 24px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 0.02em;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+  </style>
 </head>
 <body>
-    <main class="notfound">
-        <div class="notfound-frame">
-            <p class="notfound-code">error 404 / not found</p>
-            <h1>nothing here <span aria-hidden="true" style="color: var(--accent)">:(</span></h1>
-            <p class="notfound-path" id="path"></p>
-            <p>This page does not exist, or it moved. The workspace is still where you left it.</p>
-            <a class="notfound-home" href="/">Back to workspace</a>
-        </div>
-    </main>
-    <script>
-        (function () {
-            var el = document.getElementById("path");
-            if (el) {
-                el.textContent = "mjal.lol" + location.pathname;
-            }
-        })();
-    </script>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <main class="card">
+    <div class="code">404</div>
+    <p class="msg">page not found on mjal.lol</p>
+    <a class="btn" href="/">← Back to mjal.lol</a>
+  </main>
+  <script>
+    const c = document.getElementById("snow"), x = c.getContext("2d");
+    let w, h, f = [];
+    const rs = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+    rs(); addEventListener("resize", rs);
+    for (let i = 0; i < 40; i++) f.push({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.4+0.5, vy: Math.random()*0.45+0.2, vx: (Math.random()-0.5)*0.2, a: Math.random()*0.4+0.15 });
+    (function draw() {
+      x.clearRect(0, 0, w, h);
+      for (const p of f) {
+        p.y += p.vy; p.x += p.vx;
+        if (p.y > h + 4) { p.y = -4; p.x = Math.random()*w; }
+        x.fillStyle = `rgba(255,255,255,${p.a})`;
+        x.beginPath(); x.arc(p.x, p.y, p.r, 0, Math.PI*2); x.fill();
+      }
+      requestAnimationFrame(draw);
+    })();
+  </script>
 </body>
 </html>
