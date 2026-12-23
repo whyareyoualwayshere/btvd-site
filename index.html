@@ -17,9 +17,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=57">
+    <link rel="stylesheet" href="style.css?v=65">
 </head>
 <body>
+<div id="custom-cursor" class="custom-cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
     <div class="bg-reel-wrap" id="bg-reel-wrap" aria-hidden="true">
     <video id="bg-reel-video" class="bg-reel-video-src" src="assets/bg-reel.mp4" autoplay muted loop playsinline preload="metadata"></video>
   <div class="bg-reel-vignette"></div>
@@ -50,8 +51,9 @@
     <nav class="section-dots" aria-label="Pages">
         <button type="button" data-page="0" class="is-active" aria-label="Profile"></button>
         <button type="button" data-page="1" aria-label="Audio Player"></button>
-        <button type="button" data-page="2" aria-label="Obsessed With"></button>
-        <button type="button" data-page="3" aria-label="Vault"></button>
+        <button type="button" data-page="2" aria-label="Links & Handles"></button>
+        <button type="button" data-page="3" aria-label="Demon Eye"></button>
+        <button type="button" data-page="4" aria-label="Vault"></button>
     </nav>
     <main class="pager" id="pager">
         <section id="hero" class="page">
@@ -64,28 +66,28 @@
                             </div>
                             <div class="halo-identity">
                                 <div class="halo-name-row">
-                                    <h1 id="profile-name" class="glow-text" data-tip="UID #1">btvd</h1>
+                                    <h1 id="profile-name" class="glow-text" data-tip="UID #1"><span id="name-typewriter">btvd</span><span class="tw-cursor name-tw-cursor" aria-hidden="true">|</span></h1>
                                     <div class="halo-badges" aria-label="Badges">
     <span class="badge-item" data-tip="Founder">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>
     </span>
     <span class="badge-item" data-tip="Verified">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>
     </span>
     <span class="badge-item" data-tip="Rich">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l-5.5 7L12 22l5.5-13L12 2zm0 2.8L15.1 9H8.9L12 4.8zM7.6 11h8.8L12 19.2 7.6 11z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>
     </span>
     <span class="badge-item" data-tip="UID #1">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L9 9H2l5.5 4.5L5.5 21 12 16.5 18.5 21l-2-7.5L22 9h-7L12 2z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
     </span>
     <span class="badge-item" data-tip="Developer">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" x2="10" y1="4" y2="20"/></svg>
     </span>
     <span class="badge-item" data-tip="Domain Owner">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
     </span>
     <span class="badge-item" data-tip="OG">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
     </span>
 </div>
                                 </div>
@@ -141,15 +143,25 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="socials-row" id="socials-row"></div>
-<div class="crypto-row" id="crypto-row">
-    <button type="button" class="social-icon-btn crypto-pill" data-addr="FLmmHK9Nrd3ktqM8MGc3DaQ3P5pb2iwh9yGeXMSgfFku" data-tip="Copy Solana address" aria-label="Copy Solana address">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.8 16.4l2.1-2.1a.7.7 0 0 1 .5-.2h12.9a.35.35 0 0 1 .25.6l-2.1 2.1a.7.7 0 0 1-.5.2H5.05a.35.35 0 0 1-.25-.6zm0-9.6l2.1-2.1a.7.7 0 0 1 .5-.2h12.9a.35.35 0 0 1 .25.6l-2.1 2.1a.7.7 0 0 1-.5.2H5.05a.35.35 0 0 1-.25-.6zm14.4 3.6l-2.1-2.1a.7.7 0 0 0-.5-.2H3.7a.35.35 0 0 0-.25.6l2.1 2.1a.7.7 0 0 0 .5.2h12.9a.35.35 0 0 0 .25-.6z"/></svg>
-    </button>
-    <button type="button" class="social-icon-btn crypto-pill" data-addr="0x80634ff897b66e187290ea64783fdf06d0dfc37d" data-tip="Copy Ethereum address" aria-label="Copy Ethereum address">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.75L5.2 12.2 12 16.2l6.8-4L12 1.75zm0 16.05l-6.8-4L12 22.25l6.8-8.45-6.8 4z"/></svg>
-    </button>
-</div>
+                        <div class="pl-analog-clock-wrap" aria-label="Warsaw real-time clock">
+                            <div class="pl-analog-clock" id="pl-analog-clock">
+                                <span class="tick t12"></span>
+                                <span class="tick t3"></span>
+                                <span class="tick t6"></span>
+                                <span class="tick t9"></span>
+                                <span class="hand hand-hour" id="clock-hand-hour"></span>
+                                <span class="hand hand-minute" id="clock-hand-minute"></span>
+                                <span class="hand hand-second" id="clock-hand-second"></span>
+                                <span class="clock-center-dot"></span>
+                            </div>
+                            <div class="pl-clock-digital">
+                                <div class="pl-clock-time-row">
+                                    <span class="pl-digital-hms" id="pl-digital-hms">00:00:00</span><span class="pl-digital-ms" id="pl-digital-ms">.000</span>
+                                </div>
+                                <span class="pl-digital-date" id="pl-digital-date">23.12.2026</span>
+                                <span class="pl-analog-label" id="pl-analog-label">Warsaw · CET</span>
+                            </div>
+                        </div>
                         <div class="halo-footer-bar">
                             <span class="views-badge" id="views-badge" title="Views">
                                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5C7 5 2.73 8.11 1 12.5 2.73 16.89 7 20 12 20s9.27-3.11 11-7.5C21.27 8.11 17 5 12 5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
@@ -206,6 +218,7 @@
                 </div>
                 <div class="lyrics-card halo-border">
                     <div class="lyrics-card-bg" id="lyrics-bg" aria-hidden="true"></div>
+                    <div class="lyrics-edge-progress" id="lyrics-edge-progress" aria-hidden="true"><i></i></div>
                     <div class="lyrics-card-inner">
                         <div class="lyrics-top">
                             <img id="lyrics-cover" class="lyrics-cover" src="assets/pfp.jpg" alt="Track cover">
@@ -238,51 +251,42 @@
                 </div>
             </div>
         </section>
-            <section class="page" id="obsessed-section" data-page="2" aria-label="Currently obsessed with">
-            <div class="obsessed-wrap">
+            <section class="page" id="links-section" data-page="2" aria-label="Links and OG Handles">
+            <div class="hub-wrap">
                 <div class="lyrics-head-row">
-                    <h2 class="lyrics-heading glow-text">Currently obsessed with</h2>
+                    <h2 class="lyrics-heading glow-text">Links &amp; Handles</h2>
                     <button type="button" class="back-top-btn" id="obs-back-top">↑ Back to profile</button>
                 </div>
-                <div class="obsessed-grid">
-                    <a class="obsessed-card halo-border" href="https://namemc.com/profile/mjal.5" target="_blank" rel="noopener noreferrer">
-                        <div class="obsessed-top-row">
-                            <div class="obsessed-icon">
-                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v16H4V4zm3 3v4h4V7H7zm6 0v4h4V7h-4zm-3 5v2H8v3h2v-2h4v2h2v-3h-2v-2h-4z"/></svg>
-                            </div>
-                            <span class="obsessed-arrow" aria-hidden="true">↗</span>
-                        </div>
-                        <div class="obsessed-meta">
-                            <strong>Minecraft</strong>
-                        </div>
-                    </a>
-                    <a class="obsessed-card halo-border" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
-                        <div class="obsessed-top-row">
-                            <div class="obsessed-icon">
-                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/></svg>
-                            </div>
-                            <span class="obsessed-arrow" aria-hidden="true">↗</span>
-                        </div>
-                        <div class="obsessed-meta">
-                            <strong>Gemini</strong>
-                        </div>
-                    </a>
-                    <a class="obsessed-card halo-border" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">
-                        <div class="obsessed-top-row">
-                            <div class="obsessed-icon">
-                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 12s0-3.8-.5-5.6a2.9 2.9 0 0 0-2-2C18.7 4 12 4 12 4s-6.7 0-8.5.4a2.9 2.9 0 0 0-2 2C1 8.2 1 12 1 12s0 3.8.5 5.6a2.9 2.9 0 0 0 2 2C5.3 20 12 20 12 20s6.7 0 8.5-.4a2.9 2.9 0 0 0 2-2C23 15.8 23 12 23 12zM10 15.5v-7l6 3.5-6 3.5z"/></svg>
-                            </div>
-                            <span class="obsessed-arrow" aria-hidden="true">↗</span>
-                        </div>
-                        <div class="obsessed-meta">
-                            <strong>YouTube</strong>
-                        </div>
-                    </a>
+                <div class="hub-card halo-border">
+                    <div class="hub-grid" id="hub-links-grid"></div>
                 </div>
             </div>
         </section>
-        <section class="page" data-page="3" aria-label="Access">
+        <section class="page" id="eye-section" data-page="3" aria-label="Demon Eye">
+            <div class="eye-terminal-wrap">
+                <div class="eye-terminal-card" id="eye-terminal-card">
+                    <div class="eye-hud-top">
+                        <span class="eye-hud-left">VIEW: 01 &nbsp; <strong id="eye-view-label">DEMON EYE</strong></span>
+                        <span class="eye-hud-right"><span id="eye-fps">60 FPS</span> &nbsp; <span class="eye-mode-badge" id="eye-mode-badge">DILATED</span></span>
+                    </div>
+                    <div class="eye-canvas-box">
+                        <canvas id="demon-eye-canvas" aria-label="Interactive ASCII Demon Eye tracking cursor"></canvas>
+                        <div class="eye-scanlines" aria-hidden="true"></div>
+                    </div>
+                    <div class="eye-hud-bottom">
+                        <div class="eye-controls">
+                            <button type="button" id="eye-btn-mode" class="eye-ctrl-btn">[M] MODE</button>
+                            <button type="button" id="eye-btn-blink" class="eye-ctrl-btn">[B] BLINK</button>
+                            <button type="button" id="eye-btn-reset" class="eye-ctrl-btn">[R] RESET</button>
+                        </div>
+                        <span class="eye-hud-hint">click eye to morph</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="page" data-page="4" aria-label="Access">
   <div class="glass-card access-card" id="access-card">
+    <span class="vault-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <div id="access-gate">
       <p class="access-eyebrow">INVITE / ACCESS</p>
       <h2 class="access-title">Private Vault</h2>
@@ -343,7 +347,7 @@
 </section>
 </main>
     <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
-    <script src="config.js?v=57"></script>
-    <script src="script.js?v=57"></script>
+    <script src="config.js?v=65"></script>
+    <script src="script.js?v=65"></script>
 </body>
 </html>

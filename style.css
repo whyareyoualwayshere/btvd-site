@@ -1674,3 +1674,750 @@ body.bg-hover .bg-reel-video-src {
   transition: transform 0.14s ease-out;
   will-change: transform;
 }
+
+/* --- v58: upgraded badge icons, nick typewriter & links hub --- */
+
+/* Cleaner, sharper badge icons next to nickname */
+.halo-badges {
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.badge-item {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.92);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, filter 0.18s ease;
+}
+.badge-item svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+}
+.badge-item:hover {
+  transform: translateY(-2px) scale(1.18);
+  color: #fff;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.9));
+}
+
+/* Typewriter cursor on #profile-name */
+#profile-name {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 1ch;
+  white-space: nowrap;
+}
+.name-tw-cursor {
+  font-weight: 400;
+  font-size: 0.9em;
+  opacity: 0.85;
+  margin-left: 1px;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+}
+
+/* Page 3: guns.lol / meku.lol style Links & Handles Hub */
+.hub-wrap {
+  width: 100%;
+  max-width: clamp(560px, 50vw, 820px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hub-card {
+  border-radius: 28px;
+  padding: 22px;
+  background:
+    linear-gradient(rgba(10, 10, 14, 0.42), rgba(10, 10, 14, 0.42)) padding-box,
+    conic-gradient(
+      from var(--halo-angle),
+      rgba(255, 255, 255, 0.12) 0deg,
+      rgba(255, 255, 255, 0.12) 80deg,
+      rgba(255, 255, 255, 0.85) 140deg,
+      #ffffff 175deg,
+      rgba(255, 255, 255, 0.12) 220deg,
+      rgba(255, 255, 255, 0.12) 360deg
+    ) border-box !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.hub-link-pill {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  text-decoration: none;
+  --mx: 50%;
+  --my: 50%;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.hub-link-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    180px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.18),
+    transparent 68%
+  );
+  border-radius: inherit;
+}
+.hub-link-pill:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 255, 255, 0.08);
+}
+.hub-link-pill:hover::after {
+  opacity: 1;
+}
+.hub-link-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.hub-link-icon svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
+}
+.hub-link-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.hub-link-meta strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.hub-link-meta span {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hub-link-arrow {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.32);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.hub-link-pill:hover .hub-link-arrow {
+  color: #fff;
+  transform: translate(2px, -2px);
+}
+.hub-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+}
+.hub-handles-row {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.hub-handles-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+}
+.hub-handles-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.hub-handle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.hub-handle-chip:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: translateY(-1px);
+}
+.hub-handle-chip .chip-tag {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.48);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.hub-handle-chip strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .hub-wrap {
+    max-width: 390px;
+  }
+  .hub-card {
+    padding: 16px;
+  }
+  .hub-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* --- v59: fog borders, per-page framing, vinyl, audio blur, custom cursor --- */
+
+/* Remove old spinning conic-gradient halo across cards */
+.halo-card.halo-border,
+.audio-card.halo-border,
+.lyrics-card.halo-border,
+.hub-card.halo-border {
+  animation: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  background: rgba(10, 10, 14, 0.44) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 22px 58px rgba(0, 0, 0, 0.56),
+    0 0 70px rgba(255, 255, 255, 0.09) !important;
+}
+
+/* Page 1: Profile card - soft breathing white fog */
+@keyframes fog-breathe {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 22px 58px rgba(0, 0, 0, 0.56),
+      0 0 58px rgba(255, 255, 255, 0.08);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 24px 62px rgba(0, 0, 0, 0.6),
+      0 0 92px rgba(255, 255, 255, 0.16);
+  }
+}
+#profile-card.halo-border {
+  animation: fog-breathe 5.8s ease-in-out infinite !important;
+}
+.audio-card.halo-border {
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 42px rgba(0, 0, 0, 0.5),
+    0 0 42px rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Page 2: Audio Player - soft side smoke fog + edge progress bar */
+@keyframes side-fog-drift {
+  0%, 100% { opacity: 0.35; transform: translateY(-6%); }
+  50% { opacity: 0.65; transform: translateY(6%); }
+}
+.lyrics-card.halo-border {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 64px rgba(0, 0, 0, 0.62),
+    -40px 0 80px -30px rgba(255, 255, 255, 0.12),
+    40px 0 80px -30px rgba(255, 255, 255, 0.12) !important;
+}
+.lyrics-edge-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  z-index: 6;
+  pointer-events: none;
+}
+.lyrics-edge-progress > i {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+  transition: width 0.15s linear;
+}
+
+/* Extra background video blur when Audio Player (page 1) is open */
+body.audio-page-active .bg-reel-video-src {
+  filter: grayscale(1) contrast(1.18) brightness(0.55) blur(10px) !important;
+  transform: scale(1.06);
+}
+
+/* Rotating vinyl cover in Audio Player */
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+#lyrics-cover {
+  border-radius: 50% !important;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 255, 255, 0.12);
+  animation: vinyl-spin 11s linear infinite;
+  animation-play-state: paused;
+}
+#lyrics-cover.is-spinning {
+  animation-play-state: running;
+}
+
+/* Page 3: Links & Handles - cursor-tracking spotlight border */
+.hub-card.halo-border {
+  position: relative;
+  overflow: hidden;
+  --hmx: 50%;
+  --hmy: 50%;
+}
+.hub-card.halo-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--hmx) var(--hmy),
+    rgba(255, 255, 255, 0.65),
+    rgba(255, 255, 255, 0.08) 42%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.hub-card.halo-border:hover::before {
+  opacity: 1;
+}
+
+/* Page 4: Private Vault - HUD corner brackets + subtle inner double line */
+#access-card.access-card {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 22px !important;
+  background: rgba(10, 10, 14, 0.44) !important;
+  box-shadow:
+    inset 0 0 0 6px rgba(255, 255, 255, 0.02),
+    0 22px 58px rgba(0, 0, 0, 0.58),
+    0 0 68px rgba(255, 255, 255, 0.08) !important;
+}
+.vault-corners {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.vault-corners i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(255, 255, 255, 0.72);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
+}
+.vault-corners i:nth-child(1) { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 22px; }
+.vault-corners i:nth-child(2) { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 22px; }
+.vault-corners i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 22px; }
+.vault-corners i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 22px; }
+
+/* 3D tilt containers for Page 3 and Page 4 */
+.hub-wrap,
+#access-card {
+  transform-style: preserve-3d;
+  transition: transform 0.14s ease-out;
+  will-change: transform;
+}
+
+/* Custom cursor (desktop / fine pointer only) */
+@media (pointer: fine) {
+  html, body, a, button, input {
+    cursor: none !important;
+  }
+  .custom-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .custom-cursor.is-visible {
+    opacity: 1;
+  }
+  .cursor-dot {
+    position: fixed;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    transform: translate(-50%, -50%);
+    transition: width 0.16s ease, height 0.16s ease, border-color 0.16s ease;
+  }
+  .custom-cursor.is-hover .cursor-ring {
+    width: 34px;
+    height: 34px;
+    border-color: rgba(255, 255, 255, 0.95);
+  }
+}
+@media (pointer: coarse) {
+  .custom-cursor {
+    display: none !important;
+  }
+}
+
+/* --- v61: analog clock, dot-only cursor, clean hub pills & track-colored audio bg --- */
+
+/* Cursor dot only (no outer ring) */
+.cursor-ring {
+  display: none !important;
+}
+.custom-cursor.is-hover .cursor-dot {
+  transform: translate(-50%, -50%) scale(1.65);
+  transition: transform 0.14s ease;
+}
+
+/* Real-time Polish analog clock on Page 1 */
+.pl-analog-clock-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0;
+}
+.pl-analog-clock {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 6px rgba(255, 255, 255, 0.08), 0 0 22px rgba(255, 255, 255, 0.08);
+}
+.pl-analog-clock .tick {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 2px;
+}
+.pl-analog-clock .t12 { width: 2px; height: 6px; top: 4px; left: 50%; transform: translateX(-50%); }
+.pl-analog-clock .t6  { width: 2px; height: 6px; bottom: 4px; left: 50%; transform: translateX(-50%); }
+.pl-analog-clock .t3  { width: 6px; height: 2px; right: 4px; top: 50%; transform: translateY(-50%); }
+.pl-analog-clock .t9  { width: 6px; height: 2px; left: 4px; top: 50%; transform: translateY(-50%); }
+
+.pl-analog-clock .hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: bottom center;
+  border-radius: 99px;
+}
+.pl-analog-clock .hand-hour {
+  width: 2.5px;
+  height: 17px;
+  margin-left: -1.25px;
+  background: rgba(255, 255, 255, 0.92);
+}
+.pl-analog-clock .hand-minute {
+  width: 1.8px;
+  height: 23px;
+  margin-left: -0.9px;
+  background: rgba(255, 255, 255, 0.78);
+}
+.pl-analog-clock .hand-second {
+  width: 1px;
+  height: 26px;
+  margin-left: -0.5px;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+}
+.pl-analog-clock .clock-center-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.pl-analog-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Clean Links & Handles buttons (no subtitles + crypto buttons) */
+.hub-crypto-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.hub-link-pill {
+  padding: 12px 15px;
+}
+
+/* Audio Player dynamic per-track tinted ambient background */
+.lyrics-card {
+  --track-accent: rgba(255, 255, 255, 0.16);
+}
+.lyrics-card-bg {
+  transition: background-image 0.5s ease, opacity 0.5s ease;
+  opacity: 0.85 !important;
+  filter: blur(38px) brightness(0.65) saturate(1.4) !important;
+}
+.lyrics-card.halo-border {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 64px rgba(0, 0, 0, 0.62),
+    0 0 75px -12px var(--track-accent) !important;
+}
+
+/* --- v62: Demon Eye ASCII terminal page (Page 4, before Vault) --- */
+.eye-terminal-wrap {
+  width: min(860px, 92vw);
+  margin: 0 auto;
+  transform-style: preserve-3d;
+  transition: transform 0.14s ease-out;
+  will-change: transform;
+}
+
+.eye-terminal-card {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 70, 50, 0.24);
+  background: rgba(6, 2, 2, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 110, 80, 0.16),
+    0 26px 70px rgba(0, 0, 0, 0.78),
+    0 0 85px -15px rgba(220, 38, 20, 0.34);
+  overflow: hidden;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+.eye-hud-top,
+.eye-hud-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 150, 125, 0.72);
+  user-select: none;
+}
+
+.eye-hud-top {
+  border-bottom: 1px solid rgba(255, 70, 50, 0.14);
+  background: rgba(16, 4, 4, 0.65);
+}
+
+.eye-hud-top strong {
+  color: rgba(255, 225, 210, 0.92);
+  font-weight: 700;
+}
+
+.eye-mode-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 45, 25, 0.18);
+  border: 1px solid rgba(255, 65, 40, 0.42);
+  color: #ff6b4a;
+  font-weight: 700;
+}
+
+.eye-canvas-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 240px;
+  max-height: 58dvh;
+  background: #040101;
+  overflow: hidden;
+  cursor: crosshair !important;
+}
+
+#demon-eye-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.eye-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px
+  );
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85);
+}
+
+.eye-hud-bottom {
+  border-top: 1px solid rgba(255, 70, 50, 0.14);
+  background: rgba(14, 3, 3, 0.65);
+}
+
+.eye-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.eye-ctrl-btn {
+  background: rgba(255, 45, 25, 0.08);
+  border: 1px solid rgba(255, 75, 50, 0.28);
+  color: rgba(255, 195, 180, 0.86);
+  font-family: inherit;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 5px;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.eye-ctrl-btn:hover {
+  background: rgba(255, 45, 25, 0.22);
+  border-color: rgba(255, 90, 60, 0.65);
+  color: #fff;
+}
+
+.eye-hud-hint {
+  font-size: 0.64rem;
+  color: rgba(255, 140, 120, 0.45);
+}
+
+@media (max-width: 600px) {
+  .eye-hud-hint {
+    display: none;
+  }
+  .eye-canvas-box {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* --- v63: side-by-side analog clock + digital HH:MM:SS.mmm readout --- */
+.pl-analog-clock-wrap {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 16px !important;
+  margin: 4px 0 6px !important;
+}
+
+.pl-clock-digital {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pl-clock-time-row {
+  display: flex;
+  align-items: baseline;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.pl-digital-hms {
+  font-size: 1.42rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.25);
+}
+
+.pl-digital-ms {
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.52);
+  margin-left: 1px;
+  min-width: 3.1em;
+}
+
+/* --- v64: live current date under digital clock --- */
+.pl-digital-date {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+  text-transform: lowercase;
+  line-height: 1.1;
+}
+
+/* --- v65: crisp phosphor glow enhancement for Demon Eye --- */
+.eye-terminal-card {
+  border-color: rgba(255, 62, 36, 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 110, 75, 0.2),
+    0 28px 75px rgba(0, 0, 0, 0.85),
+    0 0 110px -10px rgba(235, 36, 16, 0.42) !important;
+}
+.eye-canvas-box {
+  background: #030101 !important;
+}

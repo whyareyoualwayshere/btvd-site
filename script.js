@@ -215,10 +215,10 @@ async function loadDiscord() {
         } else if (custom) {
             actEl.textContent = custom.state;
         } else {
-            actEl.textContent = "Currently doing nothing";
+            actEl.textContent = d.discord_status === "offline" ? "currently offline" : "Currently doing nothing";
         }
     } catch {
-        document.getElementById("dc-activity").textContent = "presence unavailable";
+        document.getElementById("dc-activity").textContent = "currently offline";
     }
 }
 loadDiscord();
@@ -294,6 +294,35 @@ async function fetchSyncedLyrics(song) {
         return false;
     }
 
+    // 1. Check local lrcUrl FIRST (works locally and on Vercel)
+    if (song.lrcUrl) {
+        const candidates = [song.lrcUrl];
+        if (song.lrcUrl.startsWith("/")) candidates.push(song.lrcUrl.slice(1));
+        for (const url of candidates) {
+            try {
+                const lrcRes = await fetch(encodeURI(url), { cache: "no-store" });
+                if (lrcRes.ok) {
+                    const lrcText = await lrcRes.text();
+                    const parsed = parseLRC(lrcText);
+                    if (parsed.length) {
+                        setLyricsLines(parsed);
+                        return;
+                    }
+                }
+            } catch {}
+        }
+    }
+
+    // 1b. Bulletproof inline fallback (works even if /lyrics/*.lrc isn't uploaded or opened via file://)
+    if (song.lrcText) {
+        const parsedInline = parseLRC(song.lrcText);
+        if (parsedInline.length) {
+            setLyricsLines(parsedInline);
+            return;
+        }
+    }
+
+    // 2. Fallback to LRCLIB API (by ID, exact match, or search)
     try {
         if (song.lrclibId) {
             const idRes = await fetch(`https://lrclib.net/api/get/${encodeURIComponent(song.lrclibId)}`, { cache: "no-store" });
@@ -325,34 +354,8 @@ async function fetchSyncedLyrics(song) {
             const plainHit = data.find((x) => x && x.plainLyrics);
             if (applyHit(plainHit)) return;
         }
-        if (song.lrcUrl) {
-            try {
-                const lrcRes = await fetch(encodeURI(song.lrcUrl), { cache: "no-store" });
-                if (lrcRes.ok) {
-                    const lrcText = await lrcRes.text();
-                    const parsed = parseLRC(lrcText);
-                    if (parsed.length) {
-                        setLyricsLines(parsed);
-                        return;
-                    }
-                }
-            } catch {}
-        }
         setLyricsLines([{ t: 0, text: "No lyrics available for this track." }]);
     } catch {
-        if (song.lrcUrl) {
-            try {
-                const lrcRes = await fetch(encodeURI(song.lrcUrl), { cache: "no-store" });
-                if (lrcRes.ok) {
-                    const lrcText = await lrcRes.text();
-                    const parsed = parseLRC(lrcText);
-                    if (parsed.length) {
-                        setLyricsLines(parsed);
-                        return;
-                    }
-                }
-            } catch {}
-        }
         setLyricsLines([{ t: 0, text: "Lyrics unavailable (API timeout / limit)." }]);
     }
 }
@@ -411,7 +414,12 @@ function loadTrack() {
     const cover = document.getElementById("lyrics-cover");
     const coverUrl = song.cover || "assets/pfp.jpg";
     if (cover) cover.src = coverUrl;
-    if (bg) bg.style.backgroundImage = `url("${coverUrl}")`;
+    const accent = song.accent || "rgba(255, 255, 255, 0.16)";
+    if (bg) {
+        bg.style.backgroundImage = `radial-gradient(circle at 25% 20%, ${accent}, transparent 60%), radial-gradient(circle at 75% 80%, ${accent}, transparent 62%), url("${coverUrl}")`;
+    }
+    const lyricsCard = document.querySelector(".lyrics-card");
+    if (lyricsCard) lyricsCard.style.setProperty("--track-accent", accent);
     fetchSyncedLyrics(song);
 }
 
@@ -478,10 +486,12 @@ prevBtns.forEach((btn) => btn?.addEventListener("click", () => {
 audio.addEventListener("play", () => {
     playBtns.forEach((b) => b?.classList.add("is-playing"));
     eqBars?.classList.add("is-playing");
+    document.getElementById("lyrics-cover")?.classList.add("is-spinning");
 });
 audio.addEventListener("pause", () => {
     playBtns.forEach((b) => b?.classList.remove("is-playing"));
     eqBars?.classList.remove("is-playing");
+    document.getElementById("lyrics-cover")?.classList.remove("is-spinning");
 });
 audio.addEventListener("ended", () => nextBtns[0]?.click());
 
@@ -494,6 +504,8 @@ audio.addEventListener("timeupdate", () => {
     });
     timeCurrents.forEach((el) => { if (el) el.textContent = fmtTime(cur); });
     timeTotals.forEach((el) => { if (el) el.textContent = fmtTime(dur); });
+    const edgeBar = document.querySelector("#lyrics-edge-progress > i");
+    if (edgeBar) edgeBar.style.width = `${pct.toFixed(1)}%`;
 });
 
 function lyricsLoop() {
@@ -542,15 +554,16 @@ let currentPage = 0;
 let pageLock = false;
 
 function goToPage(idx) {
-    currentPage = Math.max(0, Math.min(3, idx));
+    currentPage = Math.max(0, Math.min(4, idx));
     if (pager) pager.style.transform = `translate3d(0, -${currentPage * 100}dvh, 0)`;
     dotButtons.forEach((b, i) => b.classList.toggle("is-active", i === currentPage));
+    document.body.classList.toggle("audio-page-active", currentPage === 1);
 }
 
 window.addEventListener("wheel", (e) => {
     if (Math.abs(e.deltaY) < 12 || pageLock) return;
     pageLock = true;
-    if (e.deltaY > 0 && currentPage < 3) goToPage(currentPage + 1);
+    if (e.deltaY > 0 && currentPage < 4) goToPage(currentPage + 1);
     else if (e.deltaY < 0 && currentPage > 0) goToPage(currentPage - 1);
     setTimeout(() => { pageLock = false; }, 750);
 }, { passive: true });
@@ -960,3 +973,695 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
         }
     });
 });
+/* --- v58: Typewriter effect on nickname ("btvd") matching bio line --- */
+(function initNameTypewriter() {
+    const el = document.getElementById("name-typewriter");
+    if (!el) return;
+    const target = (CONFIG.profile && CONFIG.profile.name) || "btvd";
+    let idx = target.length;
+    let del = true;
+
+    function step() {
+        if (!del) {
+            idx++;
+            el.textContent = target.slice(0, idx);
+            if (idx >= target.length) {
+                del = true;
+                setTimeout(step, 2600);
+                return;
+            }
+            setTimeout(step, 130);
+        } else {
+            idx--;
+            el.textContent = target.slice(0, idx);
+            if (idx <= 0) {
+                del = false;
+                setTimeout(step, 420);
+                return;
+            }
+            setTimeout(step, 70);
+        }
+    }
+    setTimeout(step, 1800);
+})();
+
+/* --- v61: Populate Page 3 Links & Handles Hub (clean, no subtitles, + my site, + SOL & ETH) --- */
+(function initLinksHub() {
+    const grid = document.getElementById("hub-links-grid");
+    if (!grid) return;
+
+    const EXTRA_ICONS = {
+        "my site": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
+        sol: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.8 16.4l2.1-2.1a.7.7 0 0 1 .5-.2h12.9a.35.35 0 0 1 .25.6l-2.1 2.1a.7.7 0 0 1-.5.2H5.05a.35.35 0 0 1-.25-.6zm0-9.6l2.1-2.1a.7.7 0 0 1 .5-.2h12.9a.35.35 0 0 1 .25.6l-2.1 2.1a.7.7 0 0 1-.5.2H5.05a.35.35 0 0 1-.25-.6zm14.4 3.6l-2.1-2.1a.7.7 0 0 0-.5-.2H3.7a.35.35 0 0 0-.25.6l2.1 2.1a.7.7 0 0 0 .5.2h12.9a.35.35 0 0 0 .25-.6z"/></svg>`,
+        eth: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.75L5.2 12.2 12 16.2l6.8-4L12 1.75zm0 16.05l-6.8-4L12 22.25l6.8-8.45-6.8 4z"/></svg>`
+    };
+
+    function bindSpotlight(el) {
+        el.addEventListener("mousemove", (e) => {
+            const r = el.getBoundingClientRect();
+            el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+            el.style.setProperty("--my", `${e.clientY - r.top}px`);
+        });
+    }
+
+    if (Array.isArray(CONFIG.links)) {
+        CONFIG.links.forEach((item) => {
+            if (!item?.url || !/^https:\/\//i.test(item.url)) return;
+            const key = (item.label || "").toLowerCase();
+            const a = document.createElement("a");
+            a.className = "hub-link-pill";
+            a.href = item.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.innerHTML = `
+                <span class="hub-link-icon">${EXTRA_ICONS[key] || SOCIAL_ICONS[key] || SOCIAL_ICONS.default}</span>
+                <span class="hub-link-meta">
+                    <strong>${item.label}</strong>
+                </span>
+                <span class="hub-link-arrow" aria-hidden="true">↗</span>
+            `;
+            bindSpotlight(a);
+            grid.appendChild(a);
+        });
+    }
+
+    if (Array.isArray(CONFIG.crypto)) {
+        CONFIG.crypto.forEach((c) => {
+            if (!c?.label || !c?.addr) return;
+            const key = c.label.toLowerCase();
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "hub-link-pill hub-crypto-btn";
+            btn.innerHTML = `
+                <span class="hub-link-icon">${EXTRA_ICONS[key] || SOCIAL_ICONS.default}</span>
+                <span class="hub-link-meta">
+                    <strong>${c.label}</strong>
+                </span>
+                <span class="hub-link-arrow" aria-hidden="true">⧉</span>
+            `;
+            btn.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(c.addr);
+                } catch {}
+                showToast(`Copied ${c.label} address!`);
+            });
+            bindSpotlight(btn);
+            grid.appendChild(btn);
+        });
+    }
+})();
+
+/* --- v61: Custom cursor (clean white dot only, no ring) --- */
+(function initCustomCursor() {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const wrap = document.getElementById("custom-cursor");
+    if (!wrap) return;
+    const dot = wrap.querySelector(".cursor-dot");
+    if (!dot) return;
+
+    document.addEventListener("pointermove", (e) => {
+        wrap.classList.add("is-visible");
+        dot.style.left = `${e.clientX}px`;
+        dot.style.top = `${e.clientY}px`;
+        const interactive = e.target && e.target.closest && e.target.closest("a, button, input, [role='button'], .hub-link-pill, .vault-item");
+        wrap.classList.toggle("is-hover", Boolean(interactive));
+    });
+    document.addEventListener("mouseleave", () => wrap.classList.remove("is-visible"));
+})();
+
+/* --- v59: Subtle click & typing SFX (linked to mute) --- */
+(function initSoftSFX() {
+    let sfxCtx = null;
+    function getCtx() {
+        if (!sfxCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) sfxCtx = new AC();
+        }
+        if (sfxCtx && sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
+        return sfxCtx;
+    }
+    function playTick(freq = 520, dur = 0.032, vol = 0.035) {
+        if (audio && (audio.muted || audio.volume === 0)) return;
+        const c = getCtx();
+        if (!c) return;
+        try {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, c.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.65, c.currentTime + dur);
+            gain.gain.setValueAtTime(vol, c.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start();
+            osc.stop(c.currentTime + dur);
+        } catch {}
+    }
+
+    document.addEventListener("click", (e) => {
+        if (e.target && e.target.closest && e.target.closest("button, a, [role='button']")) {
+            playTick(540, 0.03, 0.03);
+        }
+    });
+    const accessInput = document.getElementById("access-input");
+    accessInput?.addEventListener("keydown", (e) => {
+        if (e.key.length === 1 || e.key === "Backspace") {
+            playTick(e.key === "Backspace" ? 320 : 620, 0.024, 0.022);
+        }
+    });
+})();
+
+/* --- v59: Hub card spotlight border + 3D tilt on Page 3 & Page 4 (NOT Audio Player) --- */
+(function initMultiPageTiltAndSpotlight() {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const hubWrap = document.querySelector(".hub-wrap");
+    const hubCard = document.querySelector(".hub-card");
+    const accessCard = document.getElementById("access-card");
+
+    document.addEventListener("pointermove", (e) => {
+        const dx = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
+        const dy = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
+
+        const eyeWrap = document.querySelector(".eye-terminal-wrap");
+        if (hubWrap && currentPage === 2) {
+            hubWrap.style.transform = `perspective(950px) rotateY(${dx * 8.5}deg) rotateX(${-dy * 8.5}deg)`;
+        }
+        if (eyeWrap && currentPage === 3) {
+            eyeWrap.style.transform = `perspective(1100px) rotateY(${dx * 5.2}deg) rotateX(${-dy * 5.2}deg)`;
+        }
+        if (accessCard && currentPage === 4 && !accessCard.classList.contains("shake")) {
+            accessCard.style.transform = `perspective(950px) rotateY(${dx * 9.5}deg) rotateX(${-dy * 9.5}deg)`;
+        }
+        if (hubCard) {
+            const r = hubCard.getBoundingClientRect();
+            hubCard.style.setProperty("--hmx", `${e.clientX - r.left}px`);
+            hubCard.style.setProperty("--hmy", `${e.clientY - r.top}px`);
+        }
+    });
+})();
+
+/* --- v61: Real-time Polish analog clock (Europe/Warsaw) --- */
+(function initAnalogClock() {
+    const hHand = document.getElementById("clock-hand-hour");
+    const mHand = document.getElementById("clock-hand-minute");
+    const sHand = document.getElementById("clock-hand-second");
+    const label = document.getElementById("pl-analog-label");
+    if (!hHand || !mHand || !sHand) return;
+
+    function updateHands() {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat("pl-PL", {
+            timeZone: "Europe/Warsaw",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+            timeZoneName: "short"
+        }).formatToParts(now);
+
+        const get = (t) => Number(parts.find((p) => p.type === t)?.value || 0);
+        const h = get("hour") % 12;
+        const m = get("minute");
+        const s = get("second");
+        const ms = now.getMilliseconds();
+
+        const sDeg = (s + ms / 1000) * 6;
+        const mDeg = (m + s / 60) * 6;
+        const hDeg = (h + m / 60) * 30;
+
+        sHand.style.transform = `rotate(${sDeg}deg)`;
+        mHand.style.transform = `rotate(${mDeg}deg)`;
+        hHand.style.transform = `rotate(${hDeg}deg)`;
+
+        const hmsEl = document.getElementById("pl-digital-hms");
+        const msEl = document.getElementById("pl-digital-ms");
+        if (hmsEl) {
+            const hh = String(get("hour")).padStart(2, "0");
+            const mm = String(m).padStart(2, "0");
+            const ss = String(s).padStart(2, "0");
+            hmsEl.textContent = `${hh}:${mm}:${ss}`;
+        }
+        if (msEl) {
+            msEl.textContent = `.${String(ms).padStart(3, "0")}`;
+        }
+        const dateEl = document.getElementById("pl-digital-date");
+        if (dateEl) {
+            const dateStr = new Intl.DateTimeFormat("pl-PL", {
+                timeZone: "Europe/Warsaw",
+                weekday: "short",
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+            }).format(now);
+            dateEl.textContent = dateStr;
+        }
+        if (label) {
+            const tz = parts.find((p) => p.type === "timeZoneName")?.value || "CET";
+            label.textContent = `Warsaw · ${tz}`;
+        }
+        requestAnimationFrame(updateHands);
+    }
+    requestAnimationFrame(updateHands);
+})();
+
+/* --- v65: High-Density Photoreal ASCII Demon Eye (1:1 video aesthetic + cursor tracking) --- */
+(function initDemonEye() {
+    const canvas = document.getElementById("demon-eye-canvas");
+    const box = canvas?.parentElement;
+    if (!canvas || !box) return;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) return;
+
+    const fpsEl = document.getElementById("eye-fps");
+    const badgeEl = document.getElementById("eye-mode-badge");
+    const btnMode = document.getElementById("eye-btn-mode");
+    const btnBlink = document.getElementById("eye-btn-blink");
+    const btnReset = document.getElementById("eye-btn-reset");
+
+    // Rich ordered ASCII luminance ramp (matches the dense terminal look in the clip)
+    const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+
+    // Offscreen low-res buffer for silky-smooth bloom + pixel crispness
+    const glowCanvas = document.createElement("canvas");
+    const glowCtx = glowCanvas.getContext("2d");
+
+    let cw = 840;
+    let ch = 472;
+    let cols = 156;
+    let rows = 78;
+    let cellW = 5.4;
+    let cellH = 6.0;
+
+    // Precomputed noise / vein lookup for sharp consistent anatomy
+    function hash2(x, y) {
+        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+    }
+    function valueNoise(x, y) {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = x - ix;
+        const fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uy = fy * fy * (3 - 2 * fy);
+        const a = hash2(ix, iy);
+        const b = hash2(ix + 1, iy);
+        const c = hash2(ix, iy + 1);
+        const d = hash2(ix + 1, iy + 1);
+        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+    function fbm(x, y) {
+        return (
+            0.55 * valueNoise(x, y) +
+            0.28 * valueNoise(x * 2.13, y * 2.13) +
+            0.17 * valueNoise(x * 4.37, y * 4.37)
+        );
+    }
+
+    // Gaze & animation state
+    let targetX = 0;
+    let targetY = 0;
+    let gazeX = 0;
+    let gazeY = 0;
+
+    let slitMode = false;      // false = DILATED, true = DEMON SLIT
+    let slitBlend = 0;         // 0..1 smooth morph
+
+    let blinkOpen = 1;         // 1 = open, 0 = closed
+    let blinkState = "idle";   // idle | closing | opening
+    let nextBlinkAt = performance.now() + 3600;
+
+    let lastTime = performance.now();
+    let fpsFrames = 0;
+    let fpsAccum = 0;
+
+    // Floating red ember dust
+    const embers = Array.from({ length: 64 }, () => ({
+        x: (Math.random() - 0.5) * 2.0,
+        y: (Math.random() - 0.5) * 1.15,
+        vx: (Math.random() - 0.5) * 0.03,
+        vy: -0.012 - Math.random() * 0.025,
+        a: 0.2 + Math.random() * 0.7,
+        s: Math.random() > 0.72 ? 2 : 1.2
+    }));
+
+    function resize() {
+        const rect = box.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = Math.max(320, Math.floor(rect.width));
+        ch = Math.max(200, Math.floor(rect.height));
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        glowCanvas.width = Math.max(160, Math.floor(cw * 0.28));
+        glowCanvas.height = Math.max(90, Math.floor(ch * 0.28));
+
+        // High-density monospace ASCII grid for razor-sharp detail
+        cols = Math.max(108, Math.min(168, Math.floor(cw / 5.1)));
+        rows = Math.max(54, Math.min(82, Math.floor(ch / 5.9)));
+        cellW = cw / cols;
+        cellH = ch / rows;
+
+        ctx.font = `700 ${Math.max(6, Math.ceil(cellH * 1.12))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+    }
+
+    function setSlitMode(next) {
+        slitMode = Boolean(next);
+        if (badgeEl) badgeEl.textContent = slitMode ? "SLIT" : "DILATED";
+    }
+
+    function triggerBlink() {
+        if (blinkState === "idle") blinkState = "closing";
+    }
+
+    function resetGaze() {
+        targetX = 0;
+        targetY = 0;
+        setSlitMode(false);
+    }
+
+    document.addEventListener("pointermove", (e) => {
+        const r = box.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && currentPage === 3) {
+            const nx = (e.clientX - (r.left + r.width / 2)) / (r.width * 0.62);
+            const ny = (e.clientY - (r.top + r.height / 2)) / (r.height * 0.65);
+            targetX = Math.max(-1, Math.min(1, nx));
+            targetY = Math.max(-1, Math.min(1, ny));
+        } else {
+            targetX = ((e.clientX / Math.max(1, window.innerWidth)) - 0.5) * 2;
+            targetY = ((e.clientY / Math.max(1, window.innerHeight)) - 0.5) * 2;
+        }
+    });
+
+    canvas.addEventListener("click", () => setSlitMode(!slitMode));
+    btnMode?.addEventListener("click", (e) => { e.stopPropagation(); setSlitMode(!slitMode); });
+    btnBlink?.addEventListener("click", (e) => { e.stopPropagation(); triggerBlink(); });
+    btnReset?.addEventListener("click", (e) => { e.stopPropagation(); resetGaze(); });
+
+    document.addEventListener("keydown", (e) => {
+        if (currentPage !== 3) return;
+        const k = (e.key || "").toLowerCase();
+        if (k === "m") setSlitMode(!slitMode);
+        else if (k === "b") triggerBlink();
+        else if (k === "r") resetGaze();
+    });
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Rich crimson / molten-orange / warm-cream palette LUT
+    function shadeRGB(lum, warmth) {
+        const l = Math.max(0, Math.min(1, lum));
+        const w = Math.max(0, Math.min(1, warmth));
+        // Base crimson-ember curve
+        let r, g, b;
+        if (l < 0.25) {
+            const t = l / 0.25;
+            r = 22 + 120 * t;
+            g = 2 + 8 * t;
+            b = 2 + 6 * t;
+        } else if (l < 0.6) {
+            const t = (l - 0.25) / 0.35;
+            r = 142 + 110 * t;
+            g = 10 + 48 * t;
+            b = 8 + 16 * t;
+        } else {
+            const t = (l - 0.6) / 0.4;
+            r = 252 + 3 * t;
+            g = 58 + 160 * t;
+            b = 24 + 122 * t;
+        }
+        // Blend toward warm ivory/peach sclera & specular highlights
+        if (w > 0) {
+            const sr = Math.min(255, 65 + 190 * Math.pow(l, 0.72));
+            const sg = Math.min(255, 14 + 192 * Math.pow(l, 1.05));
+            const sb = Math.min(255, 12 + 148 * Math.pow(l, 1.25));
+            r = r * (1 - w) + sr * w;
+            g = g * (1 - w) + sg * w;
+            b = b * (1 - w) + sb * w;
+        }
+        return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+    }
+
+    // Ordered 4x4 Bayer matrix for authentic retro terminal dithering
+    const BAYER = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+        [15, 7, 13, 5]
+    ];
+
+    function render(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        if (currentPage !== 3) {
+            requestAnimationFrame(render);
+            return;
+        }
+
+        fpsFrames++;
+        fpsAccum += dt;
+        if (fpsAccum >= 0.45) {
+            if (fpsEl) fpsEl.textContent = `${Math.round(fpsFrames / fpsAccum)} FPS`;
+            fpsFrames = 0;
+            fpsAccum = 0;
+        }
+
+        // Smooth gaze + slit morph
+        gazeX += (targetX - gazeX) * Math.min(1, dt * 9.0);
+        gazeY += (targetY - gazeY) * Math.min(1, dt * 9.0);
+        slitBlend += ((slitMode ? 1 : 0) - slitBlend) * Math.min(1, dt * 7.5);
+
+        // Blink state machine
+        if (blinkState === "idle" && now > nextBlinkAt) blinkState = "closing";
+        if (blinkState === "closing") {
+            blinkOpen -= dt * 12.5;
+            if (blinkOpen <= 0) {
+                blinkOpen = 0;
+                blinkState = "opening";
+            }
+        } else if (blinkState === "opening") {
+            blinkOpen += dt * 7.8;
+            if (blinkOpen >= 1) {
+                blinkOpen = 1;
+                blinkState = "idle";
+                nextBlinkAt = now + 2600 + Math.random() * 4400;
+            }
+        }
+
+        const tSec = now * 0.001;
+        const pulse = 0.5 + 0.5 * Math.sin(tSec * 2.2);
+
+        // Clear to deep obsidian-maroon
+        ctx.fillStyle = "#030101";
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Subtle molten backdrop glow behind the eye
+        const bgGrad = ctx.createRadialGradient(
+            cw * (0.5 + gazeX * 0.05),
+            ch * (0.5 + gazeY * 0.04),
+            cw * 0.02,
+            cw * 0.5,
+            ch * 0.5,
+            cw * 0.56
+        );
+        bgGrad.addColorStop(0, `rgba(255, ${34 + Math.round(slitBlend * 22)}, 12, ${0.18 + slitBlend * 0.1})`);
+        bgGrad.addColorStop(0.45, "rgba(130, 12, 6, 0.08)");
+        bgGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Eye geometry (wider, sharper, more cinematic almond shape)
+        const eyeHalfW = 0.90;
+        const openH = 0.43 * (0.03 + 0.97 * blinkOpen);
+        const ix = gazeX * 0.32;
+        const iy = gazeY * 0.13;
+        const irisR = 0.365 + slitBlend * 0.03;
+
+        for (let r = 0; r < rows; r++) {
+            const ny = ((r + 0.5) / rows - 0.5) * 1.92;
+            const py = (r + 0.5) * cellH;
+            const bayerRow = BAYER[r & 3];
+
+            for (let c = 0; c < cols; c++) {
+                const nx = ((c + 0.5) / cols - 0.5) * 2.26;
+                const px = (c + 0.5) * cellW;
+                const dither = (bayerRow[c & 3] / 16 - 0.5) * 0.055;
+
+                // Slight tilt: inner corner dips slightly, outer corner sweeps higher
+                const ax = nx / eyeHalfW;
+                const env = Math.max(0, 1 - ax * ax);
+                const curve = Math.pow(env, 0.66);
+                const tiltOffset = -ax * 0.065;
+                const lidFollow = gazeY * 0.06;
+
+                const upperY = -openH * curve * (1.08 - 0.10 * ax) + tiltOffset + lidFollow;
+                const lowerY = openH * curve * (0.88 + 0.08 * ax) + tiltOffset * 0.55 + lidFollow;
+
+                let lum = 0;
+                let warmth = 0;
+
+                if (Math.abs(ax) < 1.0 && ny > upperY && ny < lowerY && blinkOpen > 0.04) {
+                    // --- INSIDE EYEBALL APERTURE ---
+                    const dx = nx - ix;
+                    const dy = (ny - iy) * 1.04;
+                    const dist = Math.hypot(dx, dy);
+                    const ang = Math.atan2(dy, dx);
+
+                    // Ambient occlusion from upper/lower eyelids
+                    const dUp = Math.max(0, ny - upperY);
+                    const dLow = Math.max(0, lowerY - ny);
+                    const topAO = Math.min(1, dUp * 5.2 + 0.14);
+                    const botAO = Math.min(1, dLow * 7.5 + 0.28);
+                    const lidAO = topAO * botAO;
+
+                    // Outer corner tear-duct glow (left side)
+                    const innerCorner = Math.exp(-Math.pow((ax + 0.90) / 0.16, 2) - Math.pow((ny - tiltOffset) / 0.14, 2));
+
+                    if (dist < irisR) {
+                        // --- IRIS & PUPIL ---
+                        const normR = dist / irisR;
+
+                        // Pupil shape morph: circular dilated <-> razor-sharp vertical demon slit
+                        const roundP = dist / (0.138 + pulse * 0.012);
+                        const slitP = Math.hypot(dx / (0.042 + pulse * 0.008), dy / (0.285 - 0.02 * pulse));
+                        const pupilMetric = roundP * (1 - slitBlend) + slitP * slitBlend;
+
+                        if (pupilMetric < 0.90) {
+                            // Pitch black void pupil
+                            lum = 0.0;
+                        } else if (normR > 0.90) {
+                            // Thick jagged dark-crimson limbal ring
+                            const ringNoise = fbm(ang * 4.5, tSec * 0.2);
+                            lum = (0.18 + 0.22 * ringNoise) * lidAO * (1 - slitBlend * 0.4);
+                        } else {
+                            // Hyper-detailed radial iris fibers
+                            const f1 = Math.sin(ang * 24 + fbm(ang * 3, normR * 5) * 2.2);
+                            const f2 = Math.cos(ang * 42 - normR * 8 + tSec * 0.25);
+                            const fibers = Math.max(0, 0.55 + 0.30 * f1 + 0.18 * f2);
+
+                            // Round dilated iris: crimson ring with spokes & dark inner collar
+                            const ringProfile = Math.sin(Math.pow(normR, 0.85) * Math.PI);
+                            const innerCollar = Math.exp(-Math.pow((normR - 0.42) / 0.08, 2)) * 0.35;
+                            const dilatedLum = (0.28 + 0.64 * ringProfile * fibers + innerCollar) * lidAO;
+
+                            // Slit demon mode: blazing solid molten crimson-orange orb radiating from slit
+                            const slitHeat = Math.exp(-Math.pow(normR, 1.8) * 1.45);
+                            const slitEdgeGlow = Math.exp(-Math.pow(Math.abs(slitP - 1.05) / 0.28, 2)) * 0.65;
+                            const slitLum = Math.min(1, (0.62 + 0.45 * slitHeat + slitEdgeGlow + 0.12 * fibers) * (0.45 + 0.55 * lidAO));
+
+                            lum = dilatedLum * (1 - slitBlend) + slitLum * slitBlend;
+                            warmth = slitBlend * 0.12;
+                        }
+
+                        // Crisp dual corneal specular highlights (warm cream glare)
+                        const s1 = Math.hypot(dx + 0.115, dy + 0.115);
+                        const s2 = Math.hypot(dx - 0.135, dy - 0.105);
+                        if (s1 < 0.068 && pupilMetric > 0.72) {
+                            const gl = 1 - s1 / 0.068;
+                            lum = Math.max(lum, 0.92 + 0.08 * gl);
+                            warmth = Math.max(warmth, 0.85 * gl);
+                        } else if (s2 < 0.036 && pupilMetric > 0.72) {
+                            const gl = 1 - s2 / 0.036;
+                            lum = Math.max(lum, 0.78 + 0.18 * gl);
+                            warmth = Math.max(warmth, 0.72 * gl);
+                        }
+                    } else {
+                        // --- REALISTIC VEINED SCLERA (warm ivory/peach + branching red veins) ---
+                        const scleraDist = Math.max(0, dist - irisR);
+                        const cornerFade = Math.max(0.28, 1 - Math.pow(Math.abs(ax), 1.85) * 0.72);
+
+                        // Horizontal branching blood veins using warped FBM ridges
+                        const warp = fbm(nx * 3.8 + tSec * 0.04, ny * 6.5) * 1.4;
+                        const veinWave = Math.abs(Math.sin(ny * 20 + warp * 4.5 + Math.sin(nx * 9) * 0.8));
+                        const veinMask = Math.pow(Math.max(0, 1 - veinWave), 7) * (0.45 + 0.55 * Math.min(1, scleraDist * 4));
+
+                        const baseBright = (0.86 - Math.pow(scleraDist, 0.9) * 0.42) * cornerFade * lidAO;
+                        lum = Math.max(0.08, baseBright - veinMask * 0.44);
+                        warmth = Math.max(0, (0.88 - veinMask * 0.82 - (1 - lidAO) * 0.5) * (1 - slitBlend * 0.35));
+
+                        // Crimson corona bleed from iris onto sclera (stronger in SLIT mode!)
+                        const corona = Math.exp(-scleraDist * (8.5 - slitBlend * 3.5));
+                        warmth *= 1 - corona * (0.7 + slitBlend * 0.25);
+                        lum = Math.max(lum, corona * (0.58 + slitBlend * 0.34) * lidAO);
+                    }
+
+                    // Tear duct fleshy ember highlight
+                    if (innerCorner > 0.18) {
+                        lum = Math.max(lum, innerCorner * 0.78);
+                        warmth = Math.max(warmth, innerCorner * 0.38);
+                    }
+                } else if (Math.abs(ax) < 1.12) {
+                    // --- DRAMATIC UPPER & LOWER EYELIDS / FOLD / LASH RIM ---
+                    const edgeEnv = Math.pow(Math.max(0, 1 - Math.pow(ax / 1.12, 2)), 0.8);
+                    const grain = 0.65 + 0.35 * fbm(c * 0.28 + tSec * 0.08, r * 0.32);
+
+                    if (ny <= upperY) {
+                        const d = upperY - ny;
+                        // Thick dark eyelash shadow right on top of the lid, glowing rim above
+                        if (d < 0.025) {
+                            lum = 0.06 * edgeEnv;
+                        } else if (d < 0.095) {
+                            lum = (1 - Math.abs(d - 0.055) / 0.04) * 0.72 * edgeEnv * grain;
+                            warmth = 0.08;
+                        } else if (d < 0.25) {
+                            // Carved upper eyelid crease arc
+                            const crease = Math.exp(-Math.pow((d - 0.165) / 0.048, 2));
+                            lum = crease * 0.50 * edgeEnv * grain;
+                            warmth = 0.05;
+                        }
+                    } else if (ny >= lowerY) {
+                        const d = ny - lowerY;
+                        // Bright lower waterline rim + soft fading under-eye shadow
+                        if (d < 0.048) {
+                            lum = (1 - d / 0.048) * 0.76 * edgeEnv * grain;
+                            warmth = 0.16;
+                        } else if (d < 0.20) {
+                            lum = Math.exp(-(d - 0.048) * 14) * 0.36 * edgeEnv * grain;
+                        }
+                    }
+                }
+
+                // Apply ordered Bayer dithering and draw ASCII character
+                const dLum = lum + dither;
+                if (dLum > 0.075) {
+                    const ci = Math.max(0, Math.min(RAMP.length - 1, Math.floor(Math.min(0.999, dLum) * RAMP.length)));
+                    ctx.fillStyle = shadeRGB(dLum, warmth);
+                    ctx.fillText(RAMP[ci], px, py);
+                }
+            }
+        }
+
+        // Subtle drifting ember dust around the terminal viewport
+        for (const p of embers) {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.y < -0.65) {
+                p.y = 0.65;
+                p.x = (Math.random() - 0.5) * 2.0;
+            }
+            const ex = (p.x * 0.5 + 0.5) * cw;
+            const ey = (p.y * 0.5 + 0.5) * ch;
+            ctx.fillStyle = `rgba(255, ${68 + Math.round(slitBlend * 24)}, 38, ${p.a * (0.4 + 0.6 * pulse)})`;
+            ctx.fillRect(ex, ey, p.s, p.s);
+        }
+
+        // Soft additive bloom pass using downscaled canvas (gives real CRT phosphor glow)
+        glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
+        glowCtx.drawImage(canvas, 0, 0, glowCanvas.width, glowCanvas.height);
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.34 + slitBlend * 0.12;
+        ctx.drawImage(glowCanvas, 0, 0, cw, ch);
+        ctx.restore();
+
+        requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+})();
