@@ -362,15 +362,21 @@ async function fetchSyncedLyrics(song) {
 
 function syncLyrics(currentTime) {
     if (!lyricButtons.length || !lyricsTrack || !currentLyrics.length) return;
+    const song = CONFIG.playlist?.[musicIndex];
+    const offset = Number(song?.lrcOffset || 0);
+    const adjTime = Math.max(0, currentTime - offset);
+
     let idx = 0;
     for (let i = 0; i < currentLyrics.length; i++) {
-        if (currentTime >= currentLyrics[i].t) idx = i;
+        if (adjTime >= currentLyrics[i].t) idx = i;
     }
 
     const line = currentLyrics[idx];
-    const nextStart = currentLyrics[idx + 1]?.t ?? (line.t + 5);
-    const dur = Math.max(0.5, nextStart - line.t);
-    const pct = currentTime <= 0.1 ? 0 : Math.max(0, Math.min(100, ((currentTime - line.t) / dur) * 100));
+    const nextStart = currentLyrics[idx + 1]?.t ?? (line.t + 3.5);
+    const gap = Math.max(0.45, nextStart - line.t);
+    const estVocalDur = Math.max(0.75, Math.min(2.8, line.text.length * 0.08));
+    const dur = Math.min(gap, estVocalDur);
+    const pct = currentTime <= 0.08 ? 0 : Math.max(0, Math.min(100, ((adjTime - line.t) / dur) * 100));
 
     if (idx !== activeLyricIdx) {
         activeLyricIdx = idx;
