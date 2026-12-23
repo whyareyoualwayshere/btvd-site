@@ -43,7 +43,6 @@ const CONFIG = {
             title: "feelz",
             artist: "Lil Peep",
             url: "assets/feelz.mp3",
-            lrcUrl: "assets/feelz.lrc",
             accent: "rgba(236, 72, 153, 0.28)"
         }
     ],
