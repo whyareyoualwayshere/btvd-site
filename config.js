@@ -19,9 +19,7 @@ const CONFIG = {
             title: "6ix God",
             artist: "twentythree",
             url: "assets/6ix-god.mp3",
-            lrcUrl: "/lyrics/6ix-god.lrc",
-            lrcText: "[00:00.00] lyrics soon...",
-            lrcOffset: 0,
+            forceLyrics: "lyrics soon...",
             accent: "rgba(59, 130, 246, 0.32)"
         },
         {

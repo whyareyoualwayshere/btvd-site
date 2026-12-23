@@ -267,6 +267,10 @@ function setLyricsLines(lines) {
 }
 
 async function fetchSyncedLyrics(song) {
+    if (song.forceLyrics) {
+        setLyricsLines([{ t: 0, text: song.forceLyrics }]);
+        return;
+    }
     setLyricsLines([{ t: 0, text: "Loading lyrics…" }]);
     const artist = (song.artist || "").trim();
     const title = (song.title || "").trim();
