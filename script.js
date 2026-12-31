@@ -267,10 +267,6 @@ function setLyricsLines(lines) {
 }
 
 async function fetchSyncedLyrics(song) {
-    if (song.forceLyrics) {
-        setLyricsLines([{ t: 0, text: song.forceLyrics }]);
-        return;
-    }
     setLyricsLines([{ t: 0, text: "Loading lyrics…" }]);
     const artist = (song.artist || "").trim();
     const title = (song.title || "").trim();
@@ -298,7 +294,6 @@ async function fetchSyncedLyrics(song) {
         return false;
     }
 
-    // 1. Check local lrcUrl FIRST (works locally and on Vercel)
     if (song.lrcUrl) {
         const candidates = [song.lrcUrl];
         if (song.lrcUrl.startsWith("/")) candidates.push(song.lrcUrl.slice(1));
@@ -317,7 +312,6 @@ async function fetchSyncedLyrics(song) {
         }
     }
 
-    // 1b. Bulletproof inline fallback (works even if /lyrics/*.lrc isn't uploaded or opened via file://)
     if (song.lrcText) {
         const parsedInline = parseLRC(song.lrcText);
         if (parsedInline.length) {
@@ -326,7 +320,6 @@ async function fetchSyncedLyrics(song) {
         }
     }
 
-    // 2. Fallback to LRCLIB API (by ID, exact match, or search)
     try {
         if (song.lrclibId) {
             const idRes = await fetch(`https://lrclib.net/api/get/${encodeURIComponent(song.lrclibId)}`, { cache: "no-store" });
@@ -366,21 +359,15 @@ async function fetchSyncedLyrics(song) {
 
 function syncLyrics(currentTime) {
     if (!lyricButtons.length || !lyricsTrack || !currentLyrics.length) return;
-    const song = CONFIG.playlist?.[musicIndex];
-    const offset = Number(song?.lrcOffset || 0);
-    const adjTime = Math.max(0, currentTime - offset);
-
     let idx = 0;
     for (let i = 0; i < currentLyrics.length; i++) {
-        if (adjTime >= currentLyrics[i].t) idx = i;
+        if (currentTime >= currentLyrics[i].t) idx = i;
     }
 
     const line = currentLyrics[idx];
-    const nextStart = currentLyrics[idx + 1]?.t ?? (line.t + 3.5);
-    const gap = Math.max(0.45, nextStart - line.t);
-    const estVocalDur = Math.max(0.75, Math.min(2.8, line.text.length * 0.08));
-    const dur = Math.min(gap, estVocalDur);
-    const pct = currentTime <= 0.08 ? 0 : Math.max(0, Math.min(100, ((adjTime - line.t) / dur) * 100));
+    const nextStart = currentLyrics[idx + 1]?.t ?? (line.t + 5);
+    const dur = Math.max(0.5, nextStart - line.t);
+    const pct = currentTime <= 0.1 ? 0 : Math.max(0, Math.min(100, ((currentTime - line.t) / dur) * 100));
 
     if (idx !== activeLyricIdx) {
         activeLyricIdx = idx;
@@ -442,8 +429,6 @@ nextBtns.forEach((btn) => btn?.addEventListener("click", () => {
     switchTrackWithCrossfade((musicIndex + 1) % CONFIG.playlist.length);
 }));
 
-
-/* --- v56: Smooth ~0.5s crossfade between tracks --- */
 let fadeToken = 0;
 function getTargetVolume() {
     if (audio.muted) return 0;
@@ -589,26 +574,6 @@ dotButtons.forEach((btn) => btn.addEventListener("click", () => goToPage(Number(
     const count = Number(raw);
     viewsEl.textContent = Number.isFinite(count) ? count.toLocaleString("en-US") : "39,141";
 })();
-document.querySelectorAll(".crypto-pill").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-        const addr = btn.dataset.addr || "";
-        if (!addr) return;
-        try {
-            await navigator.clipboard.writeText(addr);
-        } catch {
-            const ta = document.createElement("textarea");
-            ta.value = addr;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            ta.remove();
-        }
-        const prev = btn.dataset.tip;
-        btn.dataset.tip = "Copied!";
-        setTimeout(() => { btn.dataset.tip = prev; }, 1400);
-    });
-});
-
 (function () {
   const TARGET_DIGEST = "e30afd78f61af67ccf40f98b339252685dd3a5694de597f611833fa51747b99c";
   const STORAGE_KEY = "mjal_vault_ok";
@@ -722,7 +687,7 @@ document.querySelectorAll(".crypto-pill").forEach((btn) => {
     if (Math.abs(dy) < 48) return;
     const active = document.querySelector(".section-dots button.is-active");
     const cur = active ? Number(active.dataset.page || "0") : 0;
-    const next = dy > 0 ? Math.min(3, cur + 1) : Math.max(0, cur - 1);
+    const next = dy > 0 ? Math.min(4, cur + 1) : Math.max(0, cur - 1);
     const target = document.querySelector(`.section-dots button[data-page="${next}"]`);
     if (target) target.click();
   }, { passive: true });
@@ -753,10 +718,8 @@ document.querySelectorAll(".crypto-pill").forEach((btn) => {
     }
   }, { passive: true });
 })();
-/* --- v54: Obsessed back button --- */
 document.getElementById("obs-back-top")?.addEventListener("click", () => goToPage(0));
 
-/* --- v54: Subtle falling snow --- */
 (function initSnow() {
     const snowCanvas = document.getElementById("snow-canvas");
     if (!snowCanvas) return;
@@ -803,7 +766,6 @@ document.getElementById("obs-back-top")?.addEventListener("click", () => goToPag
     drawSnow();
 })();
 
-/* --- v54: Vault session uptime timer --- */
 (function initVaultUptime() {
     const startTime = Date.now();
     const el = document.getElementById("vault-uptime");
@@ -818,7 +780,6 @@ document.getElementById("obs-back-top")?.addEventListener("click", () => goToPag
     setInterval(tickUptime, 1000);
 })();
 
-/* --- v54: Live SOL / ETH prices inside Vault --- */
 (function initVaultPrices() {
     const solEl = document.getElementById("price-sol");
     const ethEl = document.getElementById("price-eth");
@@ -836,7 +797,6 @@ document.getElementById("obs-back-top")?.addEventListener("click", () => goToPag
     setInterval(fetchPrices, 60000);
 })();
 
-/* --- v54: Toast notification --- */
 const toastEl = document.createElement("div");
 toastEl.className = "toast";
 document.body.appendChild(toastEl);
@@ -848,7 +808,7 @@ function showToast(msg) {
     toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2000);
 }
 
-document.querySelectorAll(".crypto-pill, .vault-item[data-copy]").forEach((btn) => {
+document.querySelectorAll(".vault-item[data-copy]").forEach((btn) => {
     btn.addEventListener("click", () => {
         const isSol = (btn.dataset.tip || "").toLowerCase().includes("sol") || btn.textContent.toLowerCase().includes("sol");
         const isEth = (btn.dataset.tip || "").toLowerCase().includes("eth") || btn.textContent.toLowerCase().includes("eth");
@@ -858,7 +818,6 @@ document.querySelectorAll(".crypto-pill, .vault-item[data-copy]").forEach((btn) 
     });
 });
 
-/* --- v54: Live Audio Visualizer (Web Audio API) --- */
 (function initLiveVisualizer() {
     let ctx, analyser, data, started = false;
     const card = document.getElementById("profile-card");
@@ -902,7 +861,6 @@ document.querySelectorAll(".crypto-pill, .vault-item[data-copy]").forEach((btn) 
         if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
     });
 })();
-/* --- v56: Block right-click on images/videos + block drag-and-drop --- */
 document.addEventListener("contextmenu", (e) => {
     if (e.target && (e.target.tagName === "IMG" || e.target.tagName === "VIDEO")) {
         e.preventDefault();
@@ -914,7 +872,6 @@ document.addEventListener("dragstart", (e) => {
     }
 });
 
-/* --- v56: Click Discord widget to copy Discord ID --- */
 (function initDiscordCopy() {
     const dcWidget = document.getElementById("discord-widget");
     if (!dcWidget) return;
@@ -937,7 +894,6 @@ document.addEventListener("dragstart", (e) => {
     });
 })();
 
-/* --- v56: Auto-pause background video & change tab title when away --- */
 (function initVisibilityEffects() {
     const bgVid = document.getElementById("bg-reel-video");
     const originalTitle = document.title || "btvd";
@@ -952,7 +908,6 @@ document.addEventListener("dragstart", (e) => {
     });
 })();
 
-/* --- v56: Spotlight effect on Currently obsessed with tiles --- */
 document.querySelectorAll(".obsessed-card").forEach((card) => {
     card.addEventListener("mousemove", (e) => {
         const rect = card.getBoundingClientRect();
@@ -961,7 +916,6 @@ document.querySelectorAll(".obsessed-card").forEach((card) => {
     });
 });
 
-/* --- v56: Subtle bg contrast boost when hovering empty background --- */
 (function initBgHover() {
     document.addEventListener("mousemove", (e) => {
         const el = e.target;
@@ -971,7 +925,6 @@ document.querySelectorAll(".obsessed-card").forEach((card) => {
     document.addEventListener("mouseleave", () => document.body.classList.remove("bg-hover"));
 })();
 
-/* --- v56: Quick note buttons inside Vault --- */
 document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
     btn.addEventListener("click", async () => {
         const val = btn.dataset.copy || "";
@@ -983,7 +936,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
         }
     });
 });
-/* --- v58: Typewriter effect on nickname ("btvd") matching bio line --- */
 (function initNameTypewriter() {
     const el = document.getElementById("name-typewriter");
     if (!el) return;
@@ -1015,7 +967,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
     setTimeout(step, 1800);
 })();
 
-/* --- v61: Populate Page 3 Links & Handles Hub (clean, no subtitles, + my site, + SOL & ETH) --- */
 (function initLinksHub() {
     const grid = document.getElementById("hub-links-grid");
     if (!grid) return;
@@ -1081,7 +1032,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
     }
 })();
 
-/* --- v61: Custom cursor (clean white dot only, no ring) --- */
 (function initCustomCursor() {
     if (!window.matchMedia("(pointer: fine)").matches) return;
     const wrap = document.getElementById("custom-cursor");
@@ -1099,7 +1049,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
     document.addEventListener("mouseleave", () => wrap.classList.remove("is-visible"));
 })();
 
-/* --- v59: Subtle click & typing SFX (linked to mute) --- */
 (function initSoftSFX() {
     let sfxCtx = null;
     function getCtx() {
@@ -1142,7 +1091,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
     });
 })();
 
-/* --- v59: Hub card spotlight border + 3D tilt on Page 3 & Page 4 (NOT Audio Player) --- */
 (function initMultiPageTiltAndSpotlight() {
     if (!window.matchMedia("(pointer: fine)").matches) return;
     const hubWrap = document.querySelector(".hub-wrap");
@@ -1171,7 +1119,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
     });
 })();
 
-/* --- v61: Real-time Polish analog clock (Europe/Warsaw) --- */
 (function initAnalogClock() {
     const hHand = document.getElementById("clock-hand-hour");
     const mHand = document.getElementById("clock-hand-minute");
@@ -1235,7 +1182,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
     requestAnimationFrame(updateHands);
 })();
 
-/* --- v65: High-Density Photoreal ASCII Demon Eye (1:1 video aesthetic + cursor tracking) --- */
 (function initDemonEye() {
     const canvas = document.getElementById("demon-eye-canvas");
     const box = canvas?.parentElement;
@@ -1249,10 +1195,8 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
     const btnBlink = document.getElementById("eye-btn-blink");
     const btnReset = document.getElementById("eye-btn-reset");
 
-    // Rich ordered ASCII luminance ramp (matches the dense terminal look in the clip)
     const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
 
-    // Offscreen low-res buffer for silky-smooth bloom + pixel crispness
     const glowCanvas = document.createElement("canvas");
     const glowCtx = glowCanvas.getContext("2d");
 
@@ -1263,7 +1207,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
     let cellW = 5.4;
     let cellH = 6.0;
 
-    // Precomputed noise / vein lookup for sharp consistent anatomy
     function hash2(x, y) {
         const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
         return s - Math.floor(s);
@@ -1289,24 +1232,22 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
         );
     }
 
-    // Gaze & animation state
     let targetX = 0;
     let targetY = 0;
     let gazeX = 0;
     let gazeY = 0;
 
-    let slitMode = false;      // false = DILATED, true = DEMON SLIT
-    let slitBlend = 0;         // 0..1 smooth morph
+    let slitMode = false;
+    let slitBlend = 0;
 
-    let blinkOpen = 1;         // 1 = open, 0 = closed
-    let blinkState = "idle";   // idle | closing | opening
+    let blinkOpen = 1;
+    let blinkState = "idle";
     let nextBlinkAt = performance.now() + 3600;
 
     let lastTime = performance.now();
     let fpsFrames = 0;
     let fpsAccum = 0;
 
-    // Floating red ember dust
     const embers = Array.from({ length: 64 }, () => ({
         x: (Math.random() - 0.5) * 2.0,
         y: (Math.random() - 0.5) * 1.15,
@@ -1328,7 +1269,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
         glowCanvas.width = Math.max(160, Math.floor(cw * 0.28));
         glowCanvas.height = Math.max(90, Math.floor(ch * 0.28));
 
-        // High-density monospace ASCII grid for razor-sharp detail
         cols = Math.max(108, Math.min(168, Math.floor(cw / 5.1)));
         rows = Math.max(54, Math.min(82, Math.floor(ch / 5.9)));
         cellW = cw / cols;
@@ -1383,11 +1323,9 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
     window.addEventListener("resize", resize);
     resize();
 
-    // Rich crimson / molten-orange / warm-cream palette LUT
     function shadeRGB(lum, warmth) {
         const l = Math.max(0, Math.min(1, lum));
         const w = Math.max(0, Math.min(1, warmth));
-        // Base crimson-ember curve
         let r, g, b;
         if (l < 0.25) {
             const t = l / 0.25;
@@ -1405,7 +1343,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
             g = 58 + 160 * t;
             b = 24 + 122 * t;
         }
-        // Blend toward warm ivory/peach sclera & specular highlights
         if (w > 0) {
             const sr = Math.min(255, 65 + 190 * Math.pow(l, 0.72));
             const sg = Math.min(255, 14 + 192 * Math.pow(l, 1.05));
@@ -1417,7 +1354,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
         return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
     }
 
-    // Ordered 4x4 Bayer matrix for authentic retro terminal dithering
     const BAYER = [
         [0, 8, 2, 10],
         [12, 4, 14, 6],
@@ -1442,12 +1378,10 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
             fpsAccum = 0;
         }
 
-        // Smooth gaze + slit morph
         gazeX += (targetX - gazeX) * Math.min(1, dt * 9.0);
         gazeY += (targetY - gazeY) * Math.min(1, dt * 9.0);
         slitBlend += ((slitMode ? 1 : 0) - slitBlend) * Math.min(1, dt * 7.5);
 
-        // Blink state machine
         if (blinkState === "idle" && now > nextBlinkAt) blinkState = "closing";
         if (blinkState === "closing") {
             blinkOpen -= dt * 12.5;
@@ -1467,11 +1401,9 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
         const tSec = now * 0.001;
         const pulse = 0.5 + 0.5 * Math.sin(tSec * 2.2);
 
-        // Clear to deep obsidian-maroon
         ctx.fillStyle = "#030101";
         ctx.fillRect(0, 0, cw, ch);
 
-        // Subtle molten backdrop glow behind the eye
         const bgGrad = ctx.createRadialGradient(
             cw * (0.5 + gazeX * 0.05),
             ch * (0.5 + gazeY * 0.04),
@@ -1486,7 +1418,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, cw, ch);
 
-        // Eye geometry (wider, sharper, more cinematic almond shape)
         const eyeHalfW = 0.90;
         const openH = 0.43 * (0.03 + 0.97 * blinkOpen);
         const ix = gazeX * 0.32;
@@ -1503,7 +1434,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
                 const px = (c + 0.5) * cellW;
                 const dither = (bayerRow[c & 3] / 16 - 0.5) * 0.055;
 
-                // Slight tilt: inner corner dips slightly, outer corner sweeps higher
                 const ax = nx / eyeHalfW;
                 const env = Math.max(0, 1 - ax * ax);
                 const curve = Math.pow(env, 0.66);
@@ -1517,50 +1447,40 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
                 let warmth = 0;
 
                 if (Math.abs(ax) < 1.0 && ny > upperY && ny < lowerY && blinkOpen > 0.04) {
-                    // --- INSIDE EYEBALL APERTURE ---
                     const dx = nx - ix;
                     const dy = (ny - iy) * 1.04;
                     const dist = Math.hypot(dx, dy);
                     const ang = Math.atan2(dy, dx);
 
-                    // Ambient occlusion from upper/lower eyelids
                     const dUp = Math.max(0, ny - upperY);
                     const dLow = Math.max(0, lowerY - ny);
                     const topAO = Math.min(1, dUp * 5.2 + 0.14);
                     const botAO = Math.min(1, dLow * 7.5 + 0.28);
                     const lidAO = topAO * botAO;
 
-                    // Outer corner tear-duct glow (left side)
                     const innerCorner = Math.exp(-Math.pow((ax + 0.90) / 0.16, 2) - Math.pow((ny - tiltOffset) / 0.14, 2));
 
                     if (dist < irisR) {
-                        // --- IRIS & PUPIL ---
                         const normR = dist / irisR;
 
-                        // Pupil shape morph: circular dilated <-> razor-sharp vertical demon slit
                         const roundP = dist / (0.138 + pulse * 0.012);
                         const slitP = Math.hypot(dx / (0.042 + pulse * 0.008), dy / (0.285 - 0.02 * pulse));
                         const pupilMetric = roundP * (1 - slitBlend) + slitP * slitBlend;
 
                         if (pupilMetric < 0.90) {
-                            // Pitch black void pupil
                             lum = 0.0;
                         } else if (normR > 0.90) {
-                            // Thick jagged dark-crimson limbal ring
                             const ringNoise = fbm(ang * 4.5, tSec * 0.2);
                             lum = (0.18 + 0.22 * ringNoise) * lidAO * (1 - slitBlend * 0.4);
                         } else {
-                            // Hyper-detailed radial iris fibers
                             const f1 = Math.sin(ang * 24 + fbm(ang * 3, normR * 5) * 2.2);
                             const f2 = Math.cos(ang * 42 - normR * 8 + tSec * 0.25);
                             const fibers = Math.max(0, 0.55 + 0.30 * f1 + 0.18 * f2);
 
-                            // Round dilated iris: crimson ring with spokes & dark inner collar
                             const ringProfile = Math.sin(Math.pow(normR, 0.85) * Math.PI);
                             const innerCollar = Math.exp(-Math.pow((normR - 0.42) / 0.08, 2)) * 0.35;
                             const dilatedLum = (0.28 + 0.64 * ringProfile * fibers + innerCollar) * lidAO;
 
-                            // Slit demon mode: blazing solid molten crimson-orange orb radiating from slit
                             const slitHeat = Math.exp(-Math.pow(normR, 1.8) * 1.45);
                             const slitEdgeGlow = Math.exp(-Math.pow(Math.abs(slitP - 1.05) / 0.28, 2)) * 0.65;
                             const slitLum = Math.min(1, (0.62 + 0.45 * slitHeat + slitEdgeGlow + 0.12 * fibers) * (0.45 + 0.55 * lidAO));
@@ -1569,7 +1489,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
                             warmth = slitBlend * 0.12;
                         }
 
-                        // Crisp dual corneal specular highlights (warm cream glare)
                         const s1 = Math.hypot(dx + 0.115, dy + 0.115);
                         const s2 = Math.hypot(dx - 0.135, dy - 0.105);
                         if (s1 < 0.068 && pupilMetric > 0.72) {
@@ -1582,11 +1501,9 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
                             warmth = Math.max(warmth, 0.72 * gl);
                         }
                     } else {
-                        // --- REALISTIC VEINED SCLERA (warm ivory/peach + branching red veins) ---
                         const scleraDist = Math.max(0, dist - irisR);
                         const cornerFade = Math.max(0.28, 1 - Math.pow(Math.abs(ax), 1.85) * 0.72);
 
-                        // Horizontal branching blood veins using warped FBM ridges
                         const warp = fbm(nx * 3.8 + tSec * 0.04, ny * 6.5) * 1.4;
                         const veinWave = Math.abs(Math.sin(ny * 20 + warp * 4.5 + Math.sin(nx * 9) * 0.8));
                         const veinMask = Math.pow(Math.max(0, 1 - veinWave), 7) * (0.45 + 0.55 * Math.min(1, scleraDist * 4));
@@ -1595,39 +1512,33 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
                         lum = Math.max(0.08, baseBright - veinMask * 0.44);
                         warmth = Math.max(0, (0.88 - veinMask * 0.82 - (1 - lidAO) * 0.5) * (1 - slitBlend * 0.35));
 
-                        // Crimson corona bleed from iris onto sclera (stronger in SLIT mode!)
                         const corona = Math.exp(-scleraDist * (8.5 - slitBlend * 3.5));
                         warmth *= 1 - corona * (0.7 + slitBlend * 0.25);
                         lum = Math.max(lum, corona * (0.58 + slitBlend * 0.34) * lidAO);
                     }
 
-                    // Tear duct fleshy ember highlight
                     if (innerCorner > 0.18) {
                         lum = Math.max(lum, innerCorner * 0.78);
                         warmth = Math.max(warmth, innerCorner * 0.38);
                     }
                 } else if (Math.abs(ax) < 1.12) {
-                    // --- DRAMATIC UPPER & LOWER EYELIDS / FOLD / LASH RIM ---
                     const edgeEnv = Math.pow(Math.max(0, 1 - Math.pow(ax / 1.12, 2)), 0.8);
                     const grain = 0.65 + 0.35 * fbm(c * 0.28 + tSec * 0.08, r * 0.32);
 
                     if (ny <= upperY) {
                         const d = upperY - ny;
-                        // Thick dark eyelash shadow right on top of the lid, glowing rim above
                         if (d < 0.025) {
                             lum = 0.06 * edgeEnv;
                         } else if (d < 0.095) {
                             lum = (1 - Math.abs(d - 0.055) / 0.04) * 0.72 * edgeEnv * grain;
                             warmth = 0.08;
                         } else if (d < 0.25) {
-                            // Carved upper eyelid crease arc
                             const crease = Math.exp(-Math.pow((d - 0.165) / 0.048, 2));
                             lum = crease * 0.50 * edgeEnv * grain;
                             warmth = 0.05;
                         }
                     } else if (ny >= lowerY) {
                         const d = ny - lowerY;
-                        // Bright lower waterline rim + soft fading under-eye shadow
                         if (d < 0.048) {
                             lum = (1 - d / 0.048) * 0.76 * edgeEnv * grain;
                             warmth = 0.16;
@@ -1637,7 +1548,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
                     }
                 }
 
-                // Apply ordered Bayer dithering and draw ASCII character
                 const dLum = lum + dither;
                 if (dLum > 0.075) {
                     const ci = Math.max(0, Math.min(RAMP.length - 1, Math.floor(Math.min(0.999, dLum) * RAMP.length)));
@@ -1647,7 +1557,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
             }
         }
 
-        // Subtle drifting ember dust around the terminal viewport
         for (const p of embers) {
             p.x += p.vx * dt;
             p.y += p.vy * dt;
@@ -1661,7 +1570,6 @@ document.querySelectorAll(".vault-note-btn[data-copy]").forEach((btn) => {
             ctx.fillRect(ex, ey, p.s, p.s);
         }
 
-        // Soft additive bloom pass using downscaled canvas (gives real CRT phosphor glow)
         glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
         glowCtx.drawImage(canvas, 0, 0, glowCanvas.width, glowCanvas.height);
         ctx.save();
