@@ -57,6 +57,7 @@ const CONFIG = {
         { label: "Roblox", handle: "514241990", url: "https://www.roblox.com/users/514241990/profile" },
         { label: "NameMC", handle: "mjal.5", url: "https://namemc.com/profile/mjal.5" },
         { label: "guns.lol", handle: "btvd", url: "https://guns.lol/btvd" },
+        { label: "GitHub", handle: "whyareyoualwayshere", url: "https://github.com/whyareyoualwayshere" },
         { label: "my site", handle: "mjal.lol", url: "https://mjal.lol" }
     ],
     crypto: [
