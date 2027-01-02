@@ -576,8 +576,6 @@ dotButtons.forEach((btn) => btn.addEventListener("click", () => goToPage(Number(
     viewsEl.textContent = Number.isFinite(count) ? count.toLocaleString("en-US") : "39,141";
 })();
 (function () {
-  const TARGET_DIGEST = "e30afd78f61af67ccf40f98b339252685dd3a5694de597f611833fa51747b99c";
-  const STORAGE_KEY = "mjal_vault_ok";
   const card = document.getElementById("access-card");
   const gate = document.getElementById("access-gate");
   const vault = document.getElementById("access-vault");
@@ -587,34 +585,63 @@ dotButtons.forEach((btn) => btn.addEventListener("click", () => goToPage(Number(
   const lockBtn = document.getElementById("access-lock");
   if (!card || !gate || !vault || !form || !input) return;
 
-  async function sha256Hex(value) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  function applyVaultData(data) {
+    const solBtn = document.getElementById("vault-sol-btn");
+    const ethBtn = document.getElementById("vault-eth-btn");
+    const solscanLink = document.getElementById("vault-solscan-link");
+    const dcBtn = document.getElementById("vault-discord-btn");
+
+    if (solBtn && data.sol) solBtn.setAttribute("data-copy", data.sol);
+    if (ethBtn && data.eth) ethBtn.setAttribute("data-copy", data.eth);
+    if (solscanLink && data.sol) solscanLink.setAttribute("href", `https://solscan.io/account/${data.sol}`);
+    if (dcBtn && data.discordId) dcBtn.setAttribute("data-copy", data.discordId);
+  }
+
+  function clearVaultData() {
+    const solBtn = document.getElementById("vault-sol-btn");
+    const ethBtn = document.getElementById("vault-eth-btn");
+    const solscanLink = document.getElementById("vault-solscan-link");
+    const dcBtn = document.getElementById("vault-discord-btn");
+
+    if (solBtn) solBtn.setAttribute("data-copy", "");
+    if (ethBtn) ethBtn.setAttribute("data-copy", "");
+    if (solscanLink) solscanLink.setAttribute("href", "https://solscan.io/");
+    if (dcBtn) dcBtn.setAttribute("data-copy", "");
   }
 
   function setUnlocked(state) {
     gate.hidden = state;
     vault.hidden = !state;
-    if (state) sessionStorage.setItem(STORAGE_KEY, "1");
-    else sessionStorage.removeItem(STORAGE_KEY);
+    if (!state) clearVaultData();
   }
-
-  if (sessionStorage.getItem(STORAGE_KEY) === "1") setUnlocked(true);
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const candidate = input.value.trim().toLowerCase();
-    const digest = await sha256Hex(candidate);
-    if (digest === TARGET_DIGEST) {
-      status.textContent = "";
-      input.value = "";
-      setUnlocked(true);
-    } else {
-      status.textContent = "Invalid invite code";
-      card.classList.remove("shake");
-      void card.offsetWidth;
-      card.classList.add("shake");
-      setTimeout(() => card.classList.remove("shake"), 520);
+    const candidate = input.value.trim();
+    if (!candidate) return;
+
+    try {
+      const res = await fetch("/api/vault", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: candidate })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        applyVaultData(data);
+        status.textContent = "";
+        input.value = "";
+        setUnlocked(true);
+      } else {
+        status.textContent = "Invalid invite code";
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+        setTimeout(() => card.classList.remove("shake"), 520);
+      }
+    } catch {
+      status.textContent = "Connection error";
     }
   });
 
@@ -626,6 +653,7 @@ dotButtons.forEach((btn) => btn.addEventListener("click", () => goToPage(Number(
   vault.querySelectorAll("[data-copy]").forEach((el) => {
     el.addEventListener("click", async () => {
       const text = el.getAttribute("data-copy") || "";
+      if (!text) return;
       const label = el.querySelector("span");
       try { await navigator.clipboard.writeText(text); } catch {}
       if (label) {
